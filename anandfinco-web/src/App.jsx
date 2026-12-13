@@ -7,7 +7,8 @@ import {
 } from 'firebase/auth'
 import {
   collection, doc, getDoc, getDocs, setDoc, addDoc,
-  updateDoc, deleteDoc, query, where, orderBy, Timestamp
+  updateDoc, deleteDoc, query, where, orderBy, Timestamp,
+  onSnapshot, limitToLast
 } from 'firebase/firestore'
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -138,6 +139,7 @@ const ICONS = {
   mapPin:      <><path d="M19.5 10.2c0 6-7.5 11.3-7.5 11.3s-7.5-5.3-7.5-11.3a7.5 7.5 0 0 1 15 0Z"/><circle cx="12" cy="10" r="2.6"/></>,
   calendar:    <><rect x="3" y="4.5" width="18" height="16.5" rx="2"/><line x1="15.5" y1="2.5" x2="15.5" y2="6.5"/><line x1="8.5" y1="2.5" x2="8.5" y2="6.5"/><line x1="3" y1="9.5" x2="21" y2="9.5"/></>,
   pie:         <><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5"/><path d="M20.5 10A8.5 8.5 0 0 0 14 3.5V10Z"/></>,
+  send:        <><path d="M21.5 2.5 10.5 13.5"/><path d="M21.5 2.5 15 21.5l-4.5-8-8-4.5 19-6.5Z"/></>,
 }
 function Icon({ name, size = 18, color = 'currentColor', sw = 2, style }) {
   const p = ICONS[name]
@@ -1755,6 +1757,7 @@ function AdminCompanies() {
   const [valMap, setValMap]       = useState({})
   const [confirm, setConfirm]     = useState(null)
   const [toast, setToast]         = useState(null)
+  const [logOpen, setLogOpen]     = useState(false)
   const sf = k => v => setForm(p => ({ ...p, [k]: v }))
 
   const load = useCallback(async () => {
@@ -1768,6 +1771,10 @@ function AdminCompanies() {
       setToast({ m: 'Name, min investment and valuation required', t: 'error' }); return
     }
     const data = { ...form, minInvest: parseInt(form.minInvest) || 0, currentValuation: parseInt(form.currentValuation) || 0, initialValuation: parseInt(form.initialValuation || form.currentValuation) || 0 }
+    const existing = editId ? companies.find(c => c.id === editId) : null
+    if (existing && data.currentValuation !== (existing.currentValuation || 0)) Object.assign(data, valuationPatch(existing, data.currentValuation))
+    else if (editId) { delete data.valuationLog; delete data.valuationHistory; delete data.peakValuation; delete data.previousValuation }   // never overwrite the saved history with an old copy
+    else data.valuationLog = [{ t: Date.now(), from: null, to: data.currentValuation, by: (auth.currentUser && auth.currentUser.email) || '' }]
     try {
       if (editId) await updateDoc(doc(db, 'companies', editId), data)
       else        await addDoc(collection(db, 'companies'), data)
@@ -1779,16 +1786,7 @@ function AdminCompanies() {
   async function updateVal(co) {
     const nv = parseInt(valMap[co.id])
     if (!nv || nv < 100) { setToast({ m: 'Enter a valid valuation', t: 'error' }); return }
-    const oldVal = co.currentValuation || nv
-    const peak   = Math.max(co.peakValuation || oldVal, oldVal, nv)
-    const hist   = Array.isArray(co.valuationHistory) ? co.valuationHistory : []
-    const newHist = [...hist, { v: oldVal, t: Date.now() }].slice(-24)
-    await updateDoc(doc(db, 'companies', co.id), {
-      currentValuation:  nv,
-      previousValuation: oldVal,
-      peakValuation:      peak,
-      valuationHistory:  newHist,
-    })
+    await updateDoc(doc(db, 'companies', co.id), valuationPatch(co, nv))
     setToast({ m: `${co.name} → ${fmtL(nv)} ✨ All portfolios updated live!` })
     setValMap(p => ({ ...p, [co.id]: '' })); load()
   }
@@ -1823,7 +1821,10 @@ function AdminCompanies() {
           <div style={{ fontSize: 22, fontWeight: 900, color: C.text }}>Companies</div>
           <div style={{ fontSize: 11, color: C.muted, marginTop: 2 }}>{companies.length} total · Controls what clients see</div>
         </div>
-        <Btn label="+ Add" onClick={() => { setForm(BLANK_CO); setEditId(null); setSheet(true) }} sm />
+        <div style={{ display: 'flex', gap: 8 }}>
+            <Btn label="Log" icon={<Icon name="calendar" size={13} />} onClick={() => setLogOpen(true)} outline sm />
+            <Btn label="+ Add" onClick={() => { setForm(BLANK_CO); setEditId(null); setSheet(true) }} sm />
+          </div>
       </div>
 
       <div style={{ flex: 1, overflowY: 'auto', padding: '16px 18px 40px' }}>
@@ -1885,6 +1886,7 @@ function AdminCompanies() {
         ))}
       </div>
 
+      <ValuationLogSheet show={logOpen} onClose={() => setLogOpen(false)} companies={companies} />
       <Sheet show={sheet} onClose={() => setSheet(false)} title={editId ? 'Edit Company' : 'Add New Company'}>
         <Field label="Company Name *" value={form.name} onChange={sf('name')} placeholder="XYZ Technologies Pvt Ltd" />
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
@@ -2424,6 +2426,17 @@ service cloud.firestore {
       allow read,update: if request.auth.uid == resource.data.clientId
         || request.auth.token.email =="admin@anandfinco.com";
     }
+    match /supportChats/{uid} {
+      allow read, write: if request.auth != null
+        && (request.auth.uid == uid
+        || request.auth.token.email == "admin@anandfinco.com");
+      match /messages/{mid} {
+        allow read, create: if request.auth != null
+          && (request.auth.uid == uid
+          || request.auth.token.email == "admin@anandfinco.com");
+        allow delete: if request.auth.token.email == "admin@anandfinco.com";
+      }
+    }
   }
 }`}</pre>
           </div>
@@ -2441,10 +2454,13 @@ service cloud.firestore {
 // ─────────────────────────────────────────────────────────────────────────────
 function ClientApp({ user }) {
   const [tab, setTab] = useState('home')
+  const [chatDot, setChatDot] = useState(false)
+  useEffect(() => onSnapshot(doc(db, 'supportChats', user.uid), s => setChatDot(!!(s.exists() && s.data().unreadClient)), () => {}), [user.uid])
   const TABS = [
     { id: 'home',      icon: 'home',      label: 'Home' },
     { id: 'portfolio', icon: 'portfolio', label: 'Portfolio' },
     { id: 'news',      icon: 'news',      label: 'News' },
+    { id: 'support',   icon: 'chat',      label: 'Support', badge: chatDot ? 1 : 0 },
     { id: 'profile',   icon: 'user',      label: 'Profile' },
   ]
   return (
@@ -2453,6 +2469,7 @@ function ClientApp({ user }) {
         {tab === 'home'      && <HomeScreen      user={user} />}
         {tab === 'portfolio' && <PortfolioScreen user={user} />}
         {tab === 'news'      && <NewsScreen />}
+        {tab === 'support'   && <SupportScreen   user={user} />}
         {tab === 'profile'   && <ProfileScreen   user={user} />}
       </div>
       <BottomNav tabs={TABS} active={tab} onChange={setTab} />
@@ -2466,6 +2483,9 @@ function ClientApp({ user }) {
 function AdminApp({ user }) {
   const [tab, setTab]     = useState('companies')
   const [unread, setUnread] = useState(0)
+  const [supportCount, setSupportCount] = useState(0)
+  useEffect(() => onSnapshot(collection(db, 'supportChats'),
+    s => setSupportCount(s.docs.filter(d => { const x = d.data(); return x.status === 'requested' || x.unreadAdmin === true }).length), () => {}), [])
 
   useEffect(() => {
     const check = async () => {
@@ -2483,6 +2503,7 @@ function AdminApp({ user }) {
     { id: 'notifs',     icon: 'bell',     label: 'Requests', badge: unread },
     { id: 'sell',       icon: 'banknote', label: 'Sell Reqs' },
     { id: 'clients',    icon: 'users',    label: 'Clients' },
+    { id: 'support',    icon: 'chat',     label: 'Support', badge: supportCount },
     { id: 'settings',   icon: 'settings', label: 'Settings' },
   ]
   return (
@@ -2493,6 +2514,7 @@ function AdminApp({ user }) {
         {tab === 'notifs'     && <AdminNotifications />}
         {tab === 'sell'       && <AdminSellRequests />}
         {tab === 'clients'    && <AdminClients />}
+        {tab === 'support'    && <AdminSupport />}
         {tab === 'settings'   && <AdminSettings user={user} />}
       </div>
       <BottomNav tabs={TABS} active={tab} onChange={setTab} />
@@ -2506,8 +2528,8 @@ function AdminApp({ user }) {
 // ─────────────────────────────────────────────────────────────────────────────
 const LEGAL = {
   company:          'Anand Finco',
-  version:          '1.0',                 // change when you change the wording below
-  updated:          '12 November 2026',
+  version:          '1.1',                 // change when you change the wording below
+  updated:          '11 December 2026',
   payoutDays:       '15–30',               // payout after a sale is completed
   email:            '',                    // e.g. 'support@anandfinco.in'
   phone:            '',                    // e.g. '+91 98765 43210'
@@ -2569,7 +2591,12 @@ const LEGAL_DOCS = {
         p: ['How we collect and use your information is explained in our Privacy Policy, which forms part of these Terms.'] },
       { h: '12. Changes to these Terms',
         p: ['We may update these Terms from time to time. The version and date are shown at the end of this page. When you submit a sell request, we record the version you accepted, and that version applies to that request.'] },
-      { h: '13. Governing law and complaints',
+      { h: '13. Support chat',
+        ul: ['The in-app Support chat is for questions about your account and investments. Our team replies when it is available, and a chat request does not mean someone can answer immediately.',
+             'Please never share your password, PIN, OTP or full bank account number in the chat. We will never ask for them.',
+             'Sell and Buy More requests are valid only when you submit them through the Sell Stake or Buy More options in the app, not through chat messages.',
+             'Chat messages disappear from your screen 10 minutes after they are sent. Our team may keep a record of support chats to resolve disputes, improve our service and meet legal requirements.'] },
+      { h: '14. Governing law and complaints',
         p: [`These Terms are governed by the laws of India. ${LEGAL.jurisdiction ? `Courts at ${LEGAL.jurisdiction} have jurisdiction` : 'Courts of competent jurisdiction in India have jurisdiction'}, subject to any rights you have under law.`,
             'If you have a complaint, please contact us first using the details below and we will try to resolve it promptly.'] },
     ],
@@ -2622,6 +2649,10 @@ const LEGAL_DOCS = {
         p: ['The app is meant for adults aged 18 and above. It is not meant for children.'] },
       { h: '9. Changes to this Policy',
         p: ['We may update this Policy from time to time. The version and date are shown at the end of this page.'] },
+      { h: '10. Support chat',
+        ul: ['When you request a chat we store your name, your phone number (if we have it), the topic you choose, your note and the messages you send.',
+             'Messages disappear from your screen 10 minutes after they are sent. Our team may keep a record to resolve disputes, improve our service and meet legal requirements, and deletes it when it is no longer needed.',
+             'Please do not share your password, PIN, OTP or full bank account number in the chat.'] },
     ],
   },
 }
@@ -2983,6 +3014,488 @@ function ChangePinSheet({ show, uid, onClose, onDone }) {
         <div role="alert" style={{ minHeight: 20, marginTop: 14, fontSize: 12, fontWeight: 700, color: C.red }}>{error}</div>
       </div>
     </Sheet>
+  )
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// VALUATION LOG (Admin) — every valuation change with date & time
+// ─────────────────────────────────────────────────────────────────────────────
+const istDateTime = ms => new Date(ms).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true })
+
+// The fields to save when a company's valuation changes (also keeps the sparkline history, peak and the log).
+function valuationPatch(co, nv, now = Date.now()) {
+  const oldVal = co.currentValuation || nv
+  const hist = Array.isArray(co.valuationHistory) ? co.valuationHistory : []
+  const log  = Array.isArray(co.valuationLog) ? co.valuationLog : []
+  return {
+    currentValuation:  nv,
+    previousValuation: oldVal,
+    peakValuation:     Math.max(co.peakValuation || oldVal, oldVal, nv),
+    valuationHistory:  [...hist, { v: oldVal, t: now }].slice(-24),
+    valuationLog:      [...log, { t: now, from: oldVal, to: nv, by: (auth.currentUser && auth.currentUser.email) || '' }].slice(-1000),
+  }
+}
+
+// One row per change, newest first. Changes made before the log existed are rebuilt from the last 24 saved changes.
+function buildValuationRows(companies) {
+  const rows = []
+  ;(Array.isArray(companies) ? companies : []).forEach(co => {
+    const log  = Array.isArray(co.valuationLog) ? co.valuationLog : []
+    const hist = Array.isArray(co.valuationHistory) ? co.valuationHistory : []
+    const firstLog = log.length ? Math.min(...log.map(e => Number(e.t) || Infinity)) : Infinity
+    hist.forEach((h, i) => {
+      const t = Number(h.t)
+      if (!(t < firstLog)) return
+      const to = i + 1 < hist.length ? hist[i + 1].v : co.currentValuation
+      rows.push({ key: `${co.id}:h${i}`, companyId: co.id, companyName: co.name, t, from: Number(h.v), to: Number(to), by: '', older: true })
+    })
+    log.forEach((e, i) => rows.push({ key: `${co.id}:l${i}`, companyId: co.id, companyName: co.name, t: Number(e.t), from: e.from == null ? null : Number(e.from), to: Number(e.to), by: e.by || '', older: false }))
+  })
+  return rows.filter(r => Number.isFinite(r.t)).sort((a, b) => b.t - a.t)
+}
+
+const csvCell = v => { const s = String(v == null ? '' : v); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s }
+function valuationCsv(rows) {
+  const head = ['Date & time (IST)', 'Company', 'Previous valuation (INR)', 'New valuation (INR)', 'Change %', 'Updated by']
+  const lines = rows.map(r => [istDateTime(r.t), r.companyName, r.from == null ? '' : r.from, r.to, r.from > 0 ? (((r.to - r.from) / r.from) * 100).toFixed(2) : '', r.by || ''])
+  return [head, ...lines].map(l => l.map(csvCell).join(',')).join('\r\n')
+}
+function downloadText(name, text) {
+  try {
+    const blob = new Blob(['\ufeff' + text], { type: 'text/csv;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a'); a.href = url; a.download = name
+    document.body.appendChild(a); a.click(); document.body.removeChild(a)
+    setTimeout(() => URL.revokeObjectURL(url), 2000)
+    return true
+  } catch (e) { return false }
+}
+
+function ValuationLogSheet({ show, onClose, companies }) {
+  const [filter, setFilter] = useState('all')
+  const [note, setNote] = useState('')
+  useEffect(() => { if (show) { setFilter('all'); setNote('') } }, [show])
+  if (!show) return null
+  const all  = buildValuationRows(companies)
+  const rows = filter === 'all' ? all : all.filter(r => r.companyId === filter)
+  const names = [...new Map(all.map(r => [r.companyId, r.companyName])).entries()]
+  const chip = on => ({ border: `1px solid ${on ? 'transparent' : C.border}`, background: on ? `linear-gradient(135deg,${C.gold},${C.goldL})` : 'rgba(var(--tint),0.05)', color: on ? '#ffffff' : C.muted,
+    borderRadius: 99, padding: '6px 12px', fontSize: 11, fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap', flexShrink: 0 })
+  return (
+    <Sheet show={show} onClose={onClose} title="Valuation log">
+      <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 10, marginBottom: 4 }}>
+        <button onClick={() => setFilter('all')} style={chip(filter === 'all')}>All companies</button>
+        {names.map(([id, n]) => <button key={id} onClick={() => setFilter(id)} style={chip(filter === id)}>{n}</button>)}
+      </div>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', margin: '4px 0 12px' }}>
+        <div style={{ fontSize: 11, color: C.muted }}>{rows.length} {rows.length === 1 ? 'update' : 'updates'} · times in IST</div>
+        <button disabled={!rows.length} onClick={() => setNote(downloadText(`valuation-log-${new Date().toISOString().slice(0, 10)}.csv`, valuationCsv(rows)) ? 'Downloaded' : 'Could not download on this device')}
+          style={{ ...chip(false), opacity: rows.length ? 1 : 0.5, cursor: rows.length ? 'pointer' : 'not-allowed' }}>Export CSV</button>
+      </div>
+      {note && <div style={{ fontSize: 11, color: C.green, fontWeight: 700, marginBottom: 8 }}>{note}</div>}
+      {rows.length === 0 && <div style={{ textAlign: 'center', color: C.muted, fontSize: 12, padding: '26px 0' }}>No valuation updates recorded yet.</div>}
+      {rows.map(r => {
+        const ch = r.from > 0 ? ((r.to - r.from) / r.from) * 100 : null
+        return (
+          <div key={r.key} style={{ border: `1px solid ${C.border}`, background: 'rgba(var(--tint),0.04)', borderRadius: 14, padding: '11px 13px', marginBottom: 10 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'flex-start' }}>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontSize: 13, fontWeight: 800, color: C.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.companyName}</div>
+                <div style={{ fontSize: 10, color: C.muted, marginTop: 3 }}>{istDateTime(r.t)}</div>
+              </div>
+              {ch !== null && <div style={{ background: `${gc(ch)}18`, border: `1px solid ${gc(ch)}44`, borderRadius: 8, padding: '3px 8px', fontSize: 11, fontWeight: 800, color: gc(ch), flexShrink: 0 }}>{pct(ch)}</div>}
+            </div>
+            <div style={{ fontSize: 12, marginTop: 8, color: C.text2 }}>
+              {r.from == null ? <>Listed at <strong style={{ color: C.text }}>{fmtL(r.to)}</strong></> : <>{fmtL(r.from)} <span style={{ color: C.muted }}>→</span> <strong style={{ color: C.text }}>{fmtL(r.to)}</strong></>}
+            </div>
+            <div style={{ fontSize: 10, color: C.muted, marginTop: 4 }}>{r.by ? `Updated by ${r.by}` : 'Earlier record (before the log was added)'}</div>
+          </div>
+        )
+      })}
+      <div style={{ fontSize: 10, color: C.dim, lineHeight: 1.6, marginTop: 6 }}>Updates made before this log was added are rebuilt from each company's last 24 changes and do not show who made them.</div>
+    </Sheet>
+  )
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUPPORT — FAQs + live chat between a client and the admin, inside the app
+//  · client taps "Request a chat" → admin gets a red badge in the app (+ a WhatsApp message to send)
+//  · admin starts the chat → both sides chat live
+//  · messages disappear from the CLIENT's screen 10 minutes after they are sent (CHAT_VISIBLE_MS)
+//  · the admin keeps the conversation until the admin deletes it
+// ─────────────────────────────────────────────────────────────────────────────
+const CHAT_VISIBLE_MS = 10 * 60 * 1000
+const CHAT_MAX_LEN    = 500
+const SUPPORT_TOPICS  = ['Selling my stake', 'Buying more', 'Valuation or P&L', 'Payout & bank details', 'PIN or login', 'Something else']
+const FAQS = [
+  { q: 'How do I sell my stake?', a: 'Open Portfolio, tap the company and choose Sell Stake. Pick how much to sell, enter your asking valuation, add your bank details and accept the Terms. We then look for a new buyer at your asking valuation.' },
+  { q: 'Why can\'t I sell some companies?', a: 'Some companies have a lock-in period, transfer restrictions or a company policy, so selling is not open for them. In those cases the app shows "Selling not available". You can chat with us to ask when it may open.' },
+  { q: 'How long does a sale take?', a: `There is no fixed time, because a sale needs a new buyer who agrees to your asking valuation. Once the sale is completed, the payout reaches your bank account within ${LEGAL.payoutDays} days.` },
+  { q: 'How are my profit and loss calculated?', a: 'Current value = your stake % × the company\'s current valuation, which we update from time to time. Gain or loss = current value − the amount you invested. These are paper gains until a sale is completed.' },
+  { q: 'How do I invest more?', a: 'Open Portfolio, tap the company and choose Buy More, or tap Invest Now on the Home screen. Our team will confirm availability and the next steps with you.' },
+  { q: 'Is my bank account number stored?', a: 'Only the last 4 digits are stored in the app. Our team may contact you through a secure channel to confirm the full number before paying out.' },
+  { q: 'I forgot my PIN', a: 'On the PIN screen tap "Forgot PIN?". You will be signed out, so log in again with your password and choose a new PIN.' },
+  { q: 'Will you ever ask for my password, PIN or OTP?', a: 'Never. Please do not share them with anyone, including in this chat.' },
+  { q: 'What happens to my chat messages?', a: 'Messages disappear from your screen 10 minutes after they are sent.' },
+]
+const clockTime = ms => new Date(ms).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true })
+const agoText = ms => {
+  const m = Math.floor((Date.now() - ms) / 60000)
+  return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.floor(m / 60)} hr ago` : `${Math.floor(m / 1440)} d ago`
+}
+const waLink = (phone, text) => `https://wa.me/${String(phone || '').replace(/\D/g, '')}?text=${encodeURIComponent(text)}`
+
+function ChatBubble({ m, mine, tag }) {
+  if (m.from === 'system') return <div style={{ textAlign: 'center', fontSize: 10, color: C.muted, margin: '12px 0' }}>{m.text}</div>
+  return (
+    <div style={{ display: 'flex', justifyContent: mine ? 'flex-end' : 'flex-start', margin: '6px 0' }}>
+      <div style={{ maxWidth: '80%' }}>
+        <div style={{ background: mine ? `linear-gradient(135deg,${C.gold},${C.goldL})` : 'rgba(var(--tint),0.09)', color: mine ? '#ffffff' : C.text, padding: '9px 13px',
+          borderRadius: mine ? '16px 16px 4px 16px' : '16px 16px 16px 4px', fontSize: 13, lineHeight: 1.5, wordBreak: 'break-word', whiteSpace: 'pre-wrap' }}>{m.text}</div>
+        <div style={{ fontSize: 9, color: C.muted, marginTop: 3, textAlign: mine ? 'right' : 'left' }}>{clockTime(m.sentAtMs)}{tag || ''}</div>
+      </div>
+    </div>
+  )
+}
+
+function ChatInput({ value, onChange, onSend, busy }) {
+  return (
+    <div style={{ display: 'flex', gap: 8, padding: '10px 14px 12px', borderTop: `1px solid ${C.border}`, background: 'var(--surface)', flexShrink: 0 }}>
+      <input value={value} onChange={e => onChange(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') onSend() }} maxLength={CHAT_MAX_LEN}
+        placeholder="Type your message…" aria-label="Message"
+        style={{ flex: 1, minWidth: 0, background: 'rgba(var(--tint),0.06)', border: `1px solid ${C.border}`, borderRadius: 22, padding: '11px 16px', color: C.text, fontSize: 14, outline: 'none', fontFamily: 'inherit' }} />
+      <button onClick={onSend} disabled={busy || !value.trim()} aria-label="Send" className="tap"
+        style={{ width: 44, height: 44, borderRadius: '50%', border: 'none', background: `linear-gradient(135deg,${C.gold},${C.goldL})`, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', opacity: busy || !value.trim() ? 0.5 : 1, flexShrink: 0 }}>
+        <Icon name="send" size={18} color="#ffffff" />
+      </button>
+    </div>
+  )
+}
+
+// ── CLIENT ───────────────────────────────────────────────────────────────────
+function SupportScreen({ user }) {
+  const uid = user.uid
+  const [view, setView]     = useState('chat')            // 'chat' | 'faq'
+  const [chat, setChat]     = useState(undefined)         // undefined = loading, null = no chat yet
+  const [msgs, setMsgs]     = useState([])
+  const [, tick]            = useState(0)
+  const [topic, setTopic]   = useState('')
+  const [note, setNote]     = useState('')
+  const [text, setText]     = useState('')
+  const [busy, setBusy]     = useState(false)
+  const [err, setErr]       = useState('')
+  const [adminPhone, setAdminPhone] = useState('')
+  const [openFaq, setOpenFaq] = useState(null)
+  const [confirmEnd, setConfirmEnd] = useState(false)
+  const endRef = useRef(null)
+
+  useEffect(() => {
+    const u1 = onSnapshot(doc(db, 'supportChats', uid), s => setChat(s.exists() ? s.data() : null),
+      () => { setChat(null); setErr('Chat is not available right now. Please message us on WhatsApp.') })
+    const u2 = onSnapshot(query(collection(db, 'supportChats', uid, 'messages'), orderBy('sentAtMs', 'asc'), limitToLast(60)),
+      s => setMsgs(s.docs.map(d => ({ id: d.id, ...d.data() }))), () => {})
+    const t = setInterval(() => tick(n => n + 1), 10000)
+    getDoc(doc(db, 'adminConfig', 'main')).then(s => { if (s.exists()) setAdminPhone(s.data().whatsapp || '') }).catch(() => {})
+    return () => { u1(); u2(); clearInterval(t) }
+  }, [uid])
+
+  const unread = !!(chat && chat.unreadClient)
+  useEffect(() => {
+    if (unread && view === 'chat') setDoc(doc(db, 'supportChats', uid), { unreadClient: false }, { merge: true }).catch(() => {})
+  }, [unread, view])
+
+  const status  = chat && chat.status
+  const nowMs   = Date.now()
+  const visible = msgs.filter(m => nowMs - Number(m.sentAtMs) < CHAT_VISIBLE_MS)
+  useEffect(() => { if (endRef.current && endRef.current.scrollIntoView) endRef.current.scrollIntoView({ block: 'end' }) }, [visible.length, status, view])
+
+  const whatsappText = () => `🔔 *Support chat request – ${LEGAL.company}*\n\nClient: ${user.name || user.email || ''}\nTopic: ${topic || (chat && chat.topic) || ''}${(note || (chat && chat.note)) ? `\nNote: ${note || chat.note}` : ''}\n\nPlease open the app → Support to start the chat.`
+
+  async function requestChat() {
+    if (!topic) { setErr('Please choose what your question is about.'); return }
+    setBusy(true); setErr('')
+    try {
+      const ts = Date.now(), n = note.trim().slice(0, CHAT_MAX_LEN)
+      await setDoc(doc(db, 'supportChats', uid), {
+        clientUid: uid, clientName: user.name || user.email || '', clientPhone: user.phone || '',
+        topic, note: n, status: 'requested', requestedAt: ts, lastMessageAt: ts, lastText: 'Requested a chat',
+        unreadAdmin: true, unreadClient: false,
+      }, { merge: true })
+      if (adminPhone) window.open(waLink(adminPhone, whatsappText()), '_blank')
+      setNote('')
+    } catch (e) { setErr('Could not send your request. Please try again.') }
+    setBusy(false)
+  }
+  async function cancelRequest() {
+    try { await setDoc(doc(db, 'supportChats', uid), { status: 'idle', unreadAdmin: false }, { merge: true }) } catch (e) { setErr('Could not cancel. Please try again.') }
+  }
+  async function endChat() {
+    setConfirmEnd(false)
+    try {
+      const ts = Date.now()
+      await addDoc(collection(db, 'supportChats', uid, 'messages'), { from: 'system', text: 'Chat ended by client', sentAtMs: ts })
+      await setDoc(doc(db, 'supportChats', uid), { status: 'idle', endedBy: 'client', lastMessageAt: ts, lastText: 'Chat ended by client', unreadAdmin: true }, { merge: true })
+    } catch (e) { setErr('Could not end the chat. Please try again.') }
+  }
+  async function send() {
+    const t = text.trim().slice(0, CHAT_MAX_LEN)
+    if (!t || busy) return
+    setBusy(true); setErr('')
+    try {
+      const ts = Date.now()
+      await addDoc(collection(db, 'supportChats', uid, 'messages'), { from: 'client', text: t, sentAtMs: ts })
+      await setDoc(doc(db, 'supportChats', uid), { lastMessageAt: ts, lastText: t, unreadAdmin: true }, { merge: true })
+      setText('')
+    } catch (e) { setErr('Message not sent. Please try again.') }
+    setBusy(false)
+  }
+
+  const chip = on => ({ border: `1px solid ${on ? 'transparent' : C.border}`, background: on ? `linear-gradient(135deg,${C.gold},${C.goldL})` : 'rgba(var(--tint),0.05)', color: on ? '#ffffff' : C.text2,
+    borderRadius: 99, padding: '8px 14px', fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' })
+
+  return (
+    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', background: C.bg }}>
+      <Confirm msg={confirmEnd ? 'End this chat?' : null} onYes={endChat} onNo={() => setConfirmEnd(false)} />
+      <div style={{ background: C.bg2, padding: '52px 18px 12px', borderBottom: `1px solid ${C.border}`, flexShrink: 0 }}>
+        <div style={{ fontSize: 24, fontWeight: 900, color: C.text }}>Support</div>
+        <div style={{ fontSize: 11, color: C.muted, marginTop: 3 }}>Questions about your stake? We are here to help.</div>
+        <div style={{ display: 'flex', gap: 4, background: C.bg3, borderRadius: 12, padding: 3, marginTop: 12 }}>
+          {[['chat', 'Chat with us'], ['faq', 'FAQs']].map(([id, label]) => (
+            <button key={id} onClick={() => setView(id)} aria-pressed={view === id}
+              style={{ flex: 1, border: 'none', cursor: 'pointer', fontFamily: 'inherit', borderRadius: 9, padding: '8px 0', fontSize: 12, fontWeight: 800,
+                background: view === id ? `linear-gradient(135deg,${C.gold},${C.goldL})` : 'transparent', color: view === id ? '#ffffff' : C.muted }}>{label}</button>
+          ))}
+        </div>
+      </div>
+
+      {view === 'faq' ? (
+        <div style={{ flex: 1, overflowY: 'auto', padding: '16px 18px 28px' }}>
+          {FAQS.map((f, i) => (
+            <div key={f.q} style={{ border: `1px solid ${C.border}`, background: 'var(--card)', borderRadius: 14, marginBottom: 10, overflow: 'hidden' }}>
+              <button onClick={() => setOpenFaq(openFaq === i ? null : i)} aria-expanded={openFaq === i}
+                style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 10, background: 'none', border: 'none', padding: '14px 14px', cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left', color: C.text }}>
+                <span style={{ flex: 1, fontSize: 13, fontWeight: 700 }}>{f.q}</span>
+                <span style={{ color: C.gold, fontSize: 18, lineHeight: 1 }}>{openFaq === i ? '−' : '+'}</span>
+              </button>
+              {openFaq === i && <div style={{ padding: '0 14px 14px', fontSize: 12.5, color: C.text2, lineHeight: 1.7 }}>{f.a}</div>}
+            </div>
+          ))}
+          <div style={{ textAlign: 'center', marginTop: 18 }}>
+            <div style={{ fontSize: 12, color: C.muted, marginBottom: 10 }}>Still need help?</div>
+            <Btn label="Chat with our team" onClick={() => setView('chat')} full />
+          </div>
+        </div>
+      ) : chat === undefined ? (
+        <Loader />
+      ) : status === 'active' ? (
+        <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 16px', borderBottom: `1px solid ${C.border}`, flexShrink: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 12, fontWeight: 800, color: C.green, minWidth: 0 }}>
+              <span style={{ width: 8, height: 8, borderRadius: '50%', background: C.green, flexShrink: 0 }} />
+              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>Live chat · {chat.topic}</span>
+            </div>
+            <button onClick={() => setConfirmEnd(true)} style={{ background: C.redBg, border: `1px solid ${C.red}44`, color: C.red, borderRadius: 8, padding: '5px 12px', fontSize: 11, fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit' }}>End chat</button>
+          </div>
+          <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '10px 16px' }}>
+            {visible.length === 0 && <div style={{ textAlign: 'center', color: C.muted, fontSize: 12, padding: '28px 0' }}>Say hello. Our team is here to help.</div>}
+            {visible.map(m => <ChatBubble key={m.id} m={m} mine={m.from === 'client'} />)}
+            <div ref={endRef} />
+          </div>
+          {err && <div style={{ color: C.red, fontSize: 11, fontWeight: 700, padding: '0 16px 4px' }}>{err}</div>}
+          <div style={{ fontSize: 10, color: C.muted, textAlign: 'center', padding: '6px 16px 8px', lineHeight: 1.5 }}>Messages disappear 10 minutes after they are sent. Never share your password, PIN or OTP.</div>
+          <ChatInput value={text} onChange={setText} onSend={send} busy={busy} />
+        </div>
+      ) : status === 'requested' ? (
+        <div style={{ flex: 1, overflowY: 'auto', padding: '18px 18px 28px' }}>
+          <Card>
+            <div style={{ textAlign: 'center', padding: '8px 0 4px' }}>
+              <div style={{ width: 64, height: 64, borderRadius: '50%', background: C.greenBg, display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 14px' }}><Icon name="checkCircle" size={32} color={C.green} /></div>
+              <div style={{ fontSize: 16, fontWeight: 900, color: C.text }}>Request sent</div>
+              <div style={{ fontSize: 12, color: C.muted, lineHeight: 1.7, margin: '8px 0 4px' }}>We have told our team. The chat will start right here as soon as someone is available. You will see a red dot on the Support tab.</div>
+              <div style={{ fontSize: 11, color: C.text2, marginTop: 10 }}>Topic: <strong>{chat.topic}</strong></div>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 16 }}>
+              {adminPhone && <Btn label="Also notify us on WhatsApp" onClick={() => window.open(waLink(adminPhone, whatsappText()), '_blank')} outline full />}
+              <Btn label="Cancel request" onClick={cancelRequest} outline danger full />
+            </div>
+            {err && <div style={{ color: C.red, fontSize: 11, fontWeight: 700, marginTop: 10, textAlign: 'center' }}>{err}</div>}
+          </Card>
+        </div>
+      ) : (
+        <div style={{ flex: 1, overflowY: 'auto', padding: '16px 18px 28px' }}>
+          <Card>
+            <div style={{ fontSize: 16, fontWeight: 900, color: C.text }}>Chat with our team</div>
+            <div style={{ fontSize: 12, color: C.muted, lineHeight: 1.7, margin: '6px 0 14px' }}>Choose what it is about. We will start a chat here in the app as soon as someone is available.</div>
+            {status === 'idle' && <div style={{ fontSize: 11, color: C.muted, marginBottom: 10 }}>Your last chat has ended.</div>}
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 14 }}>
+              {SUPPORT_TOPICS.map(t => <button key={t} onClick={() => { setTopic(t); setErr('') }} aria-pressed={topic === t} style={chip(topic === t)}>{t}</button>)}
+            </div>
+            <Field label="Anything we should know? (optional)" value={note} onChange={setNote} rows={3} placeholder="e.g. I would like to sell part of my stake" />
+            {err && <div role="alert" style={{ color: C.red, fontSize: 12, fontWeight: 700, margin: '0 0 12px' }}>{err}</div>}
+            <Btn label="Request a chat" onClick={requestChat} loading={busy} full />
+          </Card>
+          <button onClick={() => setView('faq')} style={{ width: '100%', marginTop: 14, background: 'none', border: 'none', color: C.gold, fontWeight: 800, fontSize: 12, cursor: 'pointer', fontFamily: 'inherit', textDecoration: 'underline' }}>Browse frequently asked questions first</button>
+        </div>
+      )}
+    </div>
+  )
+}
+
+// ── ADMIN ────────────────────────────────────────────────────────────────────
+function AdminChatView({ chat, onBack }) {
+  const uid = chat.id
+  const [msgs, setMsgs] = useState([])
+  const [text, setText] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [err, setErr]   = useState('')
+  const [conf, setConf] = useState(null)
+  const [, tick]        = useState(0)
+  const endRef = useRef(null)
+
+  useEffect(() => {
+    const u = onSnapshot(query(collection(db, 'supportChats', uid, 'messages'), orderBy('sentAtMs', 'asc'), limitToLast(200)),
+      s => setMsgs(s.docs.map(d => ({ id: d.id, ...d.data() }))), () => setErr('Could not load messages.'))
+    const t = setInterval(() => tick(n => n + 1), 30000)
+    return () => { u(); clearInterval(t) }
+  }, [uid])
+  useEffect(() => {
+    if (chat.unreadAdmin) setDoc(doc(db, 'supportChats', uid), { unreadAdmin: false }, { merge: true }).catch(() => {})
+  }, [chat.unreadAdmin])
+  useEffect(() => { if (endRef.current && endRef.current.scrollIntoView) endRef.current.scrollIntoView({ block: 'end' }) }, [msgs.length])
+
+  async function send() {
+    const t = text.trim().slice(0, CHAT_MAX_LEN)
+    if (!t || busy) return
+    setBusy(true); setErr('')
+    try {
+      const ts = Date.now()
+      await addDoc(collection(db, 'supportChats', uid, 'messages'), { from: 'admin', text: t, sentAtMs: ts })
+      await setDoc(doc(db, 'supportChats', uid), { status: 'active', activeAt: chat.status === 'active' ? (chat.activeAt || ts) : ts, lastMessageAt: ts, lastText: t, unreadClient: true, unreadAdmin: false }, { merge: true })
+      setText('')
+    } catch (e) { setErr('Message not sent. Please try again.') }
+    setBusy(false)
+  }
+  async function endChat() {
+    try {
+      const ts = Date.now()
+      await addDoc(collection(db, 'supportChats', uid, 'messages'), { from: 'system', text: 'Chat ended by support', sentAtMs: ts })
+      await setDoc(doc(db, 'supportChats', uid), { status: 'idle', endedBy: 'admin', lastMessageAt: ts, lastText: 'Chat ended by support', unreadClient: true }, { merge: true })
+    } catch (e) { setErr('Could not end the chat.') }
+  }
+  async function wipe() {
+    setConf(null)
+    try {
+      const snap = await getDocs(collection(db, 'supportChats', uid, 'messages'))
+      await Promise.all(snap.docs.map(d => deleteDoc(doc(db, 'supportChats', uid, 'messages', d.id))))
+      await deleteDoc(doc(db, 'supportChats', uid))
+      onBack()
+    } catch (e) { setErr('Could not delete the chat.') }
+  }
+  const small = { borderRadius: 8, padding: '5px 11px', fontSize: 11, fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit' }
+  const nowMs = Date.now()
+  return (
+    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+      <Confirm msg={conf?.msg} onYes={conf?.onYes} onNo={() => setConf(null)} />
+      <div style={{ background: C.bg2, padding: '52px 18px 12px', borderBottom: `1px solid ${C.border}`, flexShrink: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <button onClick={onBack} aria-label="Back to chats" style={{ background: 'rgba(var(--tint),0.07)', border: 'none', borderRadius: 9, width: 34, height: 34, cursor: 'pointer', color: C.text, fontSize: 18, fontFamily: 'inherit', flexShrink: 0 }}>‹</button>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ fontSize: 16, fontWeight: 900, color: C.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{chat.clientName || 'Client'}</div>
+            <div style={{ fontSize: 11, color: C.muted }}>{chat.topic}{chat.status === 'active' ? ' · live' : chat.status === 'requested' ? ' · waiting' : ' · ended'}</div>
+          </div>
+        </div>
+        <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
+          {chat.status !== 'idle' && <button onClick={endChat} style={{ ...small, background: C.redBg, border: `1px solid ${C.red}44`, color: C.red }}>End chat</button>}
+          {chat.clientPhone && <button onClick={() => window.open(waLink(chat.clientPhone, `Hello ${chat.clientName || ''}! This is ${LEGAL.company} support regarding your query.`), '_blank')} style={{ ...small, background: 'rgba(37,211,102,0.12)', border: '1px solid rgba(37,211,102,0.3)', color: '#128C7E' }}>WhatsApp client</button>}
+          <button onClick={() => setConf({ msg: 'Delete this whole chat permanently?', onYes: wipe })} style={{ ...small, background: 'rgba(var(--tint),0.06)', border: `1px solid ${C.border}`, color: C.muted }}>Delete chat</button>
+        </div>
+      </div>
+      <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '10px 16px' }}>
+        {chat.note && <div style={{ background: C.goldBg, border: `1px solid ${C.goldBd}`, borderRadius: 12, padding: '10px 12px', fontSize: 12, color: C.text2, margin: '6px 0 10px' }}><strong style={{ color: C.text }}>Client note:</strong> {chat.note}</div>}
+        {msgs.length === 0 && <div style={{ textAlign: 'center', color: C.muted, fontSize: 12, padding: '28px 0' }}>No messages yet.</div>}
+        {msgs.map(m => <ChatBubble key={m.id} m={m} mine={m.from === 'admin'} tag={m.from !== 'system' && nowMs - Number(m.sentAtMs) >= CHAT_VISIBLE_MS ? ' · gone from client screen' : ''} />)}
+        <div ref={endRef} />
+      </div>
+      {err && <div style={{ color: C.red, fontSize: 11, fontWeight: 700, padding: '4px 16px' }}>{err}</div>}
+      <ChatInput value={text} onChange={setText} onSend={send} busy={busy} />
+    </div>
+  )
+}
+
+function AdminSupport() {
+  const [chats, setChats] = useState([])
+  const [err, setErr]     = useState('')
+  const [openUid, setOpenUid] = useState(null)
+  const [toast, setToast] = useState(null)
+  const [, tick]          = useState(0)
+
+  useEffect(() => {
+    const u = onSnapshot(collection(db, 'supportChats'), s => setChats(s.docs.map(d => ({ id: d.id, ...d.data() }))),
+      () => setErr('Support chat is not set up yet. Open Settings, copy the latest Firestore rules into Firebase, then reload.'))
+    const t = setInterval(() => tick(n => n + 1), 30000)
+    return () => { u(); clearInterval(t) }
+  }, [])
+
+  async function startChat(c) {
+    try {
+      const ts = Date.now()
+      await setDoc(doc(db, 'supportChats', c.id), { status: 'active', activeAt: ts, lastMessageAt: ts, lastText: 'Support has joined the chat', unreadAdmin: false, unreadClient: true }, { merge: true })
+      await addDoc(collection(db, 'supportChats', c.id, 'messages'), { from: 'system', text: 'Support has joined the chat', sentAtMs: ts })
+      setOpenUid(c.id)
+    } catch (e) { setToast({ m: 'Could not start the chat', t: 'error' }) }
+  }
+
+  const current = openUid ? chats.find(c => c.id === openUid) : null
+  if (current) return <AdminChatView chat={current} onBack={() => setOpenUid(null)} />
+
+  const waiting = chats.filter(c => c.status === 'requested').sort((a, b) => (a.requestedAt || 0) - (b.requestedAt || 0))
+  const active  = chats.filter(c => c.status === 'active').sort((a, b) => (b.lastMessageAt || 0) - (a.lastMessageAt || 0))
+  const past    = chats.filter(c => c.status === 'idle').sort((a, b) => (b.lastMessageAt || 0) - (a.lastMessageAt || 0)).slice(0, 15)
+  const head = { fontSize: 10, fontWeight: 800, letterSpacing: 1, textTransform: 'uppercase', margin: '4px 0 10px' }
+  const row = c => (
+    <button key={c.id} onClick={() => setOpenUid(c.id)}
+      style={{ width: '100%', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 12, background: 'var(--card)', border: `1px solid ${C.border}`, borderRadius: 14, padding: '12px 14px', marginBottom: 10, cursor: 'pointer', fontFamily: 'inherit', color: 'inherit' }}>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ fontSize: 13, fontWeight: 800, color: C.text }}>{c.clientName || 'Client'} <span style={{ fontWeight: 600, color: C.muted, fontSize: 11 }}>· {c.topic}</span></div>
+        <div style={{ fontSize: 11, color: C.muted, marginTop: 3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.lastText || '—'}</div>
+      </div>
+      <div style={{ textAlign: 'right', flexShrink: 0 }}>
+        <div style={{ fontSize: 10, color: C.muted }}>{c.lastMessageAt ? agoText(c.lastMessageAt) : ''}</div>
+        {c.unreadAdmin && <div aria-label="unread" style={{ width: 9, height: 9, borderRadius: '50%', background: C.red, margin: '6px 0 0 auto' }} />}
+      </div>
+    </button>
+  )
+  return (
+    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+      <Toast msg={toast?.m} type={toast?.t} onDone={() => setToast(null)} />
+      <div style={{ background: C.bg2, padding: '52px 18px 16px', borderBottom: `1px solid ${C.border}`, flexShrink: 0 }}>
+        <div style={{ fontSize: 22, fontWeight: 900, color: C.text }}>Support</div>
+        <div style={{ fontSize: 11, color: waiting.length ? C.red : C.muted, marginTop: 2 }}>{waiting.length ? `${waiting.length} waiting for you` : 'No one is waiting'}</div>
+      </div>
+      <div style={{ flex: 1, overflowY: 'auto', padding: '16px 18px 40px' }}>
+        {err && <div role="alert" style={{ background: C.redBg, border: `1px solid ${C.red}44`, color: C.red, borderRadius: 12, padding: '10px 12px', fontSize: 12, marginBottom: 14, lineHeight: 1.6 }}>{err}</div>}
+        {!err && chats.length === 0 && <Empty icon="chat" title="No support chats yet" sub="When a client requests a chat, it appears here." />}
+        {waiting.length > 0 && <>
+          <div style={{ ...head, color: C.red }}>Waiting ({waiting.length})</div>
+          {waiting.map(c => (
+            <div key={c.id} style={{ background: C.redBg, border: `1px solid ${C.red}33`, borderRadius: 16, padding: 14, marginBottom: 12 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div style={{ fontSize: 14, fontWeight: 900, color: C.text }}>{c.clientName || 'Client'}</div>
+                <Badge label="WAITING" color={C.red} />
+              </div>
+              <div style={{ fontSize: 11, color: C.muted, marginTop: 4 }}>{c.topic} · requested {c.requestedAt ? agoText(c.requestedAt) : ''}</div>
+              {c.note && <div style={{ fontSize: 12, color: C.text2, marginTop: 8, lineHeight: 1.6 }}>“{c.note}”</div>}
+              <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
+                <Btn label="Start chat" onClick={() => startChat(c)} full />
+                {c.clientPhone && <Btn label="WhatsApp" onClick={() => window.open(waLink(c.clientPhone, `Hello ${c.clientName || ''}! This is ${LEGAL.company} support. We are ready to chat in the app (Support tab).`), '_blank')} outline sm />}
+              </div>
+            </div>
+          ))}
+        </>}
+        {active.length > 0 && <><div style={{ ...head, color: C.green }}>Active chats ({active.length})</div>{active.map(row)}</>}
+        {past.length > 0 && <><div style={{ ...head, color: C.muted, marginTop: 18 }}>Earlier chats</div>{past.map(row)}</>}
+      </div>
+    </div>
   )
 }
 
