@@ -35,8 +35,8 @@ const C = {
 const CSS = `
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700;800;900&display=swap');
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-:root{color-scheme:light dark;--bg:#f6f8f7;--bg2:#ffffff;--bg3:#eef5f1;--surface:#ffffff;--card:#ffffff;--text:#0f1512;--text2:#3d4a45;--muted:#6b7670;--dim:#aab4ae;--border:rgba(15,23,32,0.09);--tint:15,23,32;--shade:15,23,32;--label:#5b665f;--brandText:#0a7a52;--code:#0a6b4a;--shim:#0f7a5c;--mintA:#eafaf3;--mintB:#e6f7f0;--mintC:#dff7ec;--pg1:#e1f5ec;--pg2:#f4f8f6;--pg3:#e3edfb;--sg1:#d2f3e5;--sg2:#eaf7f2;--sg3:#dbe9fd;--letterbox:#e7edea;--glass-bg:rgba(255,255,255,.58);--glass-bd:rgba(255,255,255,.78);--glass-soft-bg:rgba(255,255,255,.52);--glass-soft-bd:rgba(255,255,255,.72);--glass-shadow:0 8px 30px rgba(15,23,32,.08);--hi:rgba(255,255,255,.9);--glass-bd2:rgba(255,255,255,.7);--glass-open:rgba(255,255,255,.74);--glass-panel:rgba(255,255,255,.7);--shine:rgba(255,255,255,.6);--glass-fallback:rgba(255,255,255,.94)}
-@media (prefers-color-scheme:dark){:root{--bg:#0b1210;--bg2:#121c18;--bg3:#1a2923;--surface:#141f1b;--card:#16231e;--text:#e9f2ee;--text2:#b9c9c1;--muted:#8fa198;--dim:#66776f;--border:rgba(255,255,255,0.10);--tint:255,255,255;--shade:0,0,0;--label:#9db0a7;--brandText:#3fe0a8;--code:#7fe6c0;--shim:#34d9a5;--mintA:#10241d;--mintB:#12291f;--mintC:#163026;--pg1:#0d1f18;--pg2:#0b1210;--pg3:#0c1626;--sg1:#11291f;--sg2:#0f1c17;--sg3:#0d1829;--letterbox:#050807;--glass-bg:rgba(255,255,255,.06);--glass-bd:rgba(255,255,255,.12);--glass-soft-bg:rgba(255,255,255,.07);--glass-soft-bd:rgba(255,255,255,.12);--glass-shadow:0 8px 30px rgba(0,0,0,.35);--hi:rgba(255,255,255,.10);--glass-bd2:rgba(255,255,255,.10);--glass-open:rgba(255,255,255,.10);--glass-panel:rgba(255,255,255,.08);--shine:rgba(255,255,255,.08);--glass-fallback:#16231e}}
+:root{color-scheme:light dark;--bg:#f6f8f7;--bg2:#ffffff;--bg3:#eef5f1;--surface:#ffffff;--card:rgba(255,255,255,.62);--text:#0f1512;--text2:#3d4a45;--muted:#6b7670;--dim:#aab4ae;--border:rgba(15,23,32,0.09);--tint:15,23,32;--shade:15,23,32;--label:#5b665f;--brandText:#0a7a52;--code:#0a6b4a;--shim:#0f7a5c;--mintA:#eafaf3;--mintB:#e6f7f0;--mintC:#dff7ec;--pg1:#e1f5ec;--pg2:#f4f8f6;--pg3:#e3edfb;--sg1:#d2f3e5;--sg2:#eaf7f2;--sg3:#dbe9fd;--letterbox:#e7edea;--glass-bg:rgba(255,255,255,.58);--glass-bd:rgba(255,255,255,.78);--glass-soft-bg:rgba(255,255,255,.52);--glass-soft-bd:rgba(255,255,255,.72);--glass-shadow:0 8px 30px rgba(15,23,32,.08);--hi:rgba(255,255,255,.9);--glass-bd2:rgba(255,255,255,.7);--glass-open:rgba(255,255,255,.74);--glass-panel:rgba(255,255,255,.7);--shine:rgba(255,255,255,.6);--glass-fallback:rgba(255,255,255,.94);--sheet-bg:rgba(255,255,255,.82);--nav-bg:rgba(255,255,255,.70);--nav-bd:rgba(255,255,255,.88);--orb:.42;--nav-shadow:0 14px 36px rgba(15,23,32,.20);--active-pill:rgba(0,179,134,.15)}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1210;--bg2:#121c18;--bg3:#1a2923;--surface:#141f1b;--card:rgba(255,255,255,.07);--text:#e9f2ee;--text2:#b9c9c1;--muted:#8fa198;--dim:#66776f;--border:rgba(255,255,255,0.10);--tint:255,255,255;--shade:0,0,0;--label:#9db0a7;--brandText:#3fe0a8;--code:#7fe6c0;--shim:#34d9a5;--mintA:#10241d;--mintB:#12291f;--mintC:#163026;--pg1:#0d1f18;--pg2:#0b1210;--pg3:#0c1626;--sg1:#11291f;--sg2:#0f1c17;--sg3:#0d1829;--letterbox:#050807;--glass-bg:rgba(255,255,255,.06);--glass-bd:rgba(255,255,255,.12);--glass-soft-bg:rgba(255,255,255,.07);--glass-soft-bd:rgba(255,255,255,.12);--glass-shadow:0 8px 30px rgba(0,0,0,.35);--hi:rgba(255,255,255,.10);--glass-bd2:rgba(255,255,255,.10);--glass-open:rgba(255,255,255,.10);--glass-panel:rgba(255,255,255,.08);--shine:rgba(255,255,255,.08);--glass-fallback:#16231e;--sheet-bg:rgba(24,36,31,.82);--nav-bg:rgba(24,36,31,.72);--nav-bd:rgba(255,255,255,.14);--orb:.24;--nav-shadow:0 14px 36px rgba(0,0,0,.55);--active-pill:rgba(0,179,134,.24)}}
 body{font-family:'DM Sans',sans-serif;background:${C.bg};color:${C.text};height:100dvh;overflow:hidden}
 #root{height:100dvh;display:flex;flex-direction:column;align-items:center;background:var(--letterbox)}
 input::placeholder,textarea::placeholder{color:${C.dim}}
@@ -77,8 +77,23 @@ select option{background:${C.bg2}}
 .growX{transform-origin:left center;animation:growX .9s cubic-bezier(.22,1,.36,1) .25s backwards}
 @keyframes pinShake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
 .pinShake{animation:pinShake .38s ease}
+.glassBar{background:var(--glass-bg);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);border-bottom:1px solid var(--glass-bd);box-shadow:0 8px 28px rgba(var(--shade),.06)}
+.glassSheet{background:var(--sheet-bg);-webkit-backdrop-filter:blur(26px) saturate(175%);backdrop-filter:blur(26px) saturate(175%)}
+.floatNav{background:var(--nav-bg);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:1px solid var(--nav-bd);box-shadow:var(--nav-shadow),inset 0 1px 0 var(--hi)}
+.glassApp [style*="background: var(--card)"]{-webkit-backdrop-filter:blur(14px) saturate(165%);backdrop-filter:blur(14px) saturate(165%)}
+.floatPad [style*="overflow-y: auto"]:not(.noNavPad)::after{content:'';display:block;height:104px;flex-shrink:0}
+button:not(:disabled){transition:transform .22s cubic-bezier(.34,1.56,.64,1)}
+button:active:not(:disabled){transform:scale(.94)}
+.ctaSell{background:linear-gradient(135deg,#e11d48 0%,#9f1239 100%);color:#fff;border:none;box-shadow:0 12px 26px rgba(159,18,57,.42),inset 0 1px 0 rgba(255,255,255,.28)}
+.ctaBuy{background:linear-gradient(135deg,#16a34a 0%,#14532d 100%);color:#fff;border:none;box-shadow:0 12px 26px rgba(20,83,45,.42),inset 0 1px 0 rgba(255,255,255,.28)}
+.ctaOff{background:rgba(var(--tint),.07);color:var(--muted);border:1px solid var(--border);box-shadow:none}
+@keyframes tabPop{0%{transform:scale(.7) translateY(4px)}55%{transform:scale(1.22) translateY(-3px)}100%{transform:scale(1) translateY(0)}}
+.tabPop{animation:tabPop .42s cubic-bezier(.34,1.56,.64,1)}
+@keyframes expandIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+.expandIn{animation:expandIn .34s cubic-bezier(.22,1,.36,1) backwards}
+.shellOrb{position:absolute;border-radius:50%;pointer-events:none;z-index:-1;filter:blur(34px)}
 @supports not (-webkit-backdrop-filter:blur(1px)){@supports not (backdrop-filter:blur(1px)){.glass{background:var(--glass-fallback)}}}
-@media (prefers-reduced-motion:reduce){.bounceIn,.bounceFloat,.sheetUp,.panelIn,.orbDrift,.growX,.pinShake,.orb1,.orb2{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.bounceIn,.bounceFloat,.sheetUp,.panelIn,.orbDrift,.growX,.pinShake,.tabPop,.expandIn,.orb1,.orb2{animation:none!important}button:active:not(:disabled){transform:none}}
 `
 function InjectCSS() {
   useEffect(() => {
@@ -93,12 +108,15 @@ function InjectCSS() {
 // ── Phone shell ───────────────────────────────────────────────────────────────
 function Shell({ children }) {
   return (
-    <div style={{
+    <div className="glassApp" style={{
       width: '100%', maxWidth: 430, height: '100dvh',
-      background: C.bg, display: 'flex', flexDirection: 'column',
-      position: 'relative', overflow: 'hidden',
+      background: 'linear-gradient(165deg,var(--pg1) 0%,var(--pg2) 45%,var(--pg3) 100%)', display: 'flex', flexDirection: 'column',
+      position: 'relative', overflow: 'hidden', isolation: 'isolate',
       boxShadow: '0 0 80px rgba(0,0,0,0.8)',
     }}>
+      <div className="shellOrb orbDrift" style={{ top: -70, right: -80, width: 260, height: 260, background: 'radial-gradient(circle,rgba(0,179,134,var(--orb)) 0%,transparent 68%)' }} />
+      <div className="shellOrb orbDrift" style={{ top: '34%', left: -110, width: 280, height: 280, background: 'radial-gradient(circle,rgba(59,130,246,calc(var(--orb) * .72)) 0%,transparent 68%)', animationDelay: '-3s', animationDuration: '11s' }} />
+      <div className="shellOrb orbDrift" style={{ bottom: -80, right: -50, width: 250, height: 250, background: 'radial-gradient(circle,rgba(245,158,11,calc(var(--orb) * .55)) 0%,transparent 68%)', animationDelay: '-6s', animationDuration: '13s' }} />
       {children}
     </div>
   )
@@ -139,6 +157,7 @@ const ICONS = {
   mapPin:      <><path d="M19.5 10.2c0 6-7.5 11.3-7.5 11.3s-7.5-5.3-7.5-11.3a7.5 7.5 0 0 1 15 0Z"/><circle cx="12" cy="10" r="2.6"/></>,
   calendar:    <><rect x="3" y="4.5" width="18" height="16.5" rx="2"/><line x1="15.5" y1="2.5" x2="15.5" y2="6.5"/><line x1="8.5" y1="2.5" x2="8.5" y2="6.5"/><line x1="3" y1="9.5" x2="21" y2="9.5"/></>,
   pie:         <><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5"/><path d="M20.5 10A8.5 8.5 0 0 0 14 3.5V10Z"/></>,
+  chevron:     <polyline points="6 9 12 15 18 9"/>,
   send:        <><path d="M21.5 2.5 10.5 13.5"/><path d="M21.5 2.5 15 21.5l-4.5-8-8-4.5 19-6.5Z"/></>,
 }
 function Icon({ name, size = 18, color = 'currentColor', sw = 2, style }) {
@@ -153,22 +172,27 @@ function Icon({ name, size = 18, color = 'currentColor', sw = 2, style }) {
 }
 
 // ── Tiny UI atoms ─────────────────────────────────────────────────────────────
+const haptic = (ms = 8) => { try { if (navigator.vibrate) navigator.vibrate(ms) } catch (e) { /* not supported */ } }
+
 function Btn({ label, onClick, color, outline, danger, full, sm, disabled, loading, icon }) {
-  const bg  = outline ? 'transparent' : (danger ? C.red : (color || C.gold))
-  const tc  = outline ? (danger ? C.red : (color || C.gold)) : (danger ? '#fff' : '#ffffff')
+  const deepRed   = !outline && danger
+  const deepGreen = !outline && !danger && color === C.green
+  const bg  = outline ? 'transparent' : deepRed ? 'linear-gradient(135deg,#e11d48 0%,#9f1239 100%)' : deepGreen ? 'linear-gradient(135deg,#16a34a 0%,#14532d 100%)' : (color || `linear-gradient(135deg,${C.gold},${C.goldL})`)
+  const tc  = outline ? (danger ? C.red : (color || C.gold)) : '#ffffff'
   const bdc = outline ? `${danger ? C.red : (color || C.gold)}55` : 'transparent'
+  const glow = deepRed ? '0 10px 22px rgba(159,18,57,.36)' : deepGreen ? '0 10px 22px rgba(20,83,45,.36)' : (!outline && !color ? `0 8px 20px ${C.gold}40` : 'none')
   return (
-    <button onClick={onClick} disabled={disabled || loading}
+    <button onClick={e => { haptic(); if (onClick) onClick(e) }} disabled={disabled || loading}
       style={{
-        background: bg, border: `1px solid ${bdc}`, borderRadius: 12,
-        padding: sm ? '8px 14px' : '13px 18px', color: tc,
+        background: bg, border: `1px solid ${bdc}`, borderRadius: 14,
+        padding: sm ? '8px 14px' : '14px 18px', color: tc, boxShadow: glow,
         fontWeight: 800, fontSize: sm ? 12 : 14, cursor: disabled ? 'not-allowed' : 'pointer',
         opacity: disabled || loading ? 0.55 : 1, display: 'flex', alignItems: 'center',
         justifyContent: 'center', gap: 6, width: full ? '100%' : 'auto',
         flex: full ? '1 1 0%' : '0 0 auto', minWidth: 0, boxSizing: 'border-box',
-        fontFamily: 'inherit', transition: 'opacity .15s', whiteSpace: 'nowrap',
+        fontFamily: 'inherit', transition: 'opacity .15s, transform .22s cubic-bezier(.34,1.56,.64,1)', whiteSpace: 'nowrap',
       }}>
-      {icon && <span>{icon}</span>}
+      {icon && <span style={{ display: 'flex' }}>{icon}</span>}
       {loading ? '…' : label}
     </button>
   )
@@ -199,8 +223,8 @@ function Field({ label, value, onChange, type = 'text', placeholder, note, rows,
 
 function Card({ children, style = {}, onClick }) {
   return (
-    <div onClick={onClick}
-      style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 16, padding: 16, ...style, cursor: onClick ? 'pointer' : 'default' }}>
+    <div onClick={onClick} className={'glass' + (onClick ? ' pressable' : '')}
+      style={{ borderRadius: 20, padding: 16, cursor: onClick ? 'pointer' : 'default', ...style }}>
       {children}
     </div>
   )
@@ -231,14 +255,15 @@ function Toast({ msg, type = 'success', onDone }) {
 function Sheet({ show, onClose, title, children }) {
   if (!show) return null
   return (
-    <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)', zIndex: 200, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
-      <div onClick={e => e.stopPropagation()}
-        style={{ width: '100%', maxWidth: 430, background: 'var(--surface)', borderTopLeftRadius: 24, borderTopRightRadius: 24, border: '1px solid rgba(var(--tint),0.08)', maxHeight: '90dvh', display: 'flex', flexDirection: 'column', overflow: 'hidden', boxShadow: '0 -8px 40px rgba(var(--shade),0.15)' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '18px 20px 14px', flexShrink: 0 }}>
+    <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(8,20,16,0.5)', zIndex: 200, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
+      <div onClick={e => e.stopPropagation()} className="glassSheet sheetUp"
+        style={{ width: '100%', maxWidth: 430, border: '1px solid var(--glass-bd)', borderBottom: 'none', borderTopLeftRadius: 28, borderTopRightRadius: 28, maxHeight: '90dvh', display: 'flex', flexDirection: 'column', overflow: 'hidden', boxShadow: '0 -10px 44px rgba(var(--shade),0.22)' }}>
+        <div style={{ width: 40, height: 4, borderRadius: 99, background: 'rgba(var(--tint),0.16)', margin: '10px auto 0', flexShrink: 0 }} />
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 20px 12px', flexShrink: 0 }}>
           <div style={{ fontSize: 17, fontWeight: 800, color: C.text }}>{title}</div>
-          <button onClick={onClose} style={{ background: 'rgba(var(--tint),0.07)', border: 'none', borderRadius: 8, width: 30, height: 30, color: C.muted, fontSize: 17, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'inherit', flexShrink: 0 }}>×</button>
+          <button onClick={onClose} aria-label="Close" style={{ background: 'rgba(var(--tint),0.08)', border: 'none', borderRadius: 10, width: 32, height: 32, color: C.muted, fontSize: 18, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'inherit', flexShrink: 0 }}>×</button>
         </div>
-        <div style={{ overflowY: 'auto', overflowX: 'hidden', padding: '0 20px 24px', width: '100%', boxSizing: 'border-box' }}>{children}</div>
+        <div className="noNavPad" style={{ overflowY: 'auto', overflowX: 'hidden', padding: '0 20px 24px', width: '100%', boxSizing: 'border-box' }}>{children}</div>
       </div>
     </div>
   )
@@ -470,7 +495,7 @@ function AllocationSheet({ show, onClose, items }) {
           </div>
         </div>
 
-        <div style={{ position: 'relative', zIndex: 1, flex: 1, minHeight: 0, overflowY: 'auto', overscrollBehavior: 'contain', padding: '8px 18px 28px' }}>
+        <div className="noNavPad" style={{ position: 'relative', zIndex: 1, flex: 1, minHeight: 0, overflowY: 'auto', overscrollBehavior: 'contain', padding: '8px 18px 28px' }}>
           {list.length === 0 ? (
             <div className="glass bounceIn" style={{ borderRadius: 22, padding: 28, textAlign: 'center', color: C.muted, fontSize: 13 }}>
               No holdings to show yet.
@@ -581,23 +606,60 @@ function AllocationSheet({ show, onClose, items }) {
   )
 }
 
-// ── Bottom Nav ────────────────────────────────────────────────────────────────
-function BottomNav({ tabs, active, onChange }) {
+// Premium glass top bar used by the client screens: avatar, title, quick actions
+function ScreenHeader({ title, subtitle, user, live, hideSupport, children }) {
+  const initial = String((user && user.name) || 'I').trim().charAt(0).toUpperCase() || 'I'
+  const canLock = !!(user && user.uid && pinHas(user.uid))
+  const iconBtn = { width: 38, height: 38, borderRadius: 13, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0, fontFamily: 'inherit' }
   return (
-    <div style={{ height: 64, background: 'var(--surface)', borderTop: `1px solid ${C.border}`, display: 'flex', flexShrink: 0, position: 'relative', zIndex: 10, boxShadow: '0 -2px 12px rgba(var(--shade),0.05)' }}>
+    <div className="glassBar" style={{ padding: '18px 18px 14px', flexShrink: 0, position: 'relative', zIndex: 2 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        <div style={{ width: 42, height: 42, borderRadius: 14, background: `linear-gradient(135deg,${C.gold},${C.goldL})`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 900, color: '#ffffff', fontSize: 18, flexShrink: 0, boxShadow: `0 6px 16px ${C.gold}45` }}>{initial}</div>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div style={{ fontSize: 21, fontWeight: 900, color: C.text, lineHeight: 1.15, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{title}</div>
+            {live && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: C.greenBg, border: `1px solid ${C.greenBd}`, borderRadius: 99, padding: '2px 8px', fontSize: 9, fontWeight: 900, color: C.green, flexShrink: 0 }}><span className="live-dot" style={{ width: 6, height: 6, borderRadius: '50%', background: C.green }} />LIVE</span>}
+          </div>
+          {subtitle && <div style={{ fontSize: 11, color: C.muted, marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{subtitle}</div>}
+        </div>
+        <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
+          {!hideSupport && <button className="glassSoft" aria-label="Open support" onClick={() => window.dispatchEvent(new CustomEvent('af-go', { detail: 'support' }))} style={iconBtn}><Icon name="chat" size={17} color={C.text2} /></button>}
+          {canLock && <button className="glassSoft" aria-label="Lock app" onClick={() => window.dispatchEvent(new Event('af-pin-lock'))} style={iconBtn}><Icon name="lock" size={17} color={C.text2} /></button>}
+        </div>
+      </div>
+      {children}
+    </div>
+  )
+}
+
+// ── Bottom Nav ────────────────────────────────────────────────────────────────
+// true = floating glass tab bar above the screen (like the new Instagram). Set to false to get the classic bar fixed to the bottom.
+const FLOATING_NAV = true
+
+function BottomNav({ tabs, active, onChange }) {
+  const wrap = FLOATING_NAV
+    ? { position: 'absolute', left: 12, right: 12, bottom: 'calc(env(safe-area-inset-bottom, 0px) + 12px)', height: 66, borderRadius: 28, zIndex: 30 }
+    : { position: 'relative', height: 70, zIndex: 10, borderRadius: 0, borderLeft: 'none', borderRight: 'none', borderBottom: 'none' }
+  return (
+    <nav className="floatNav" aria-label="Main" style={{ ...wrap, display: 'flex', alignItems: 'center', padding: '0 6px', flexShrink: 0 }}>
       {tabs.map(t => {
         const on = active === t.id
         return (
-          <button key={t.id} onClick={() => onChange(t.id)}
-            style={{ flex: 1, background: 'none', border: 'none', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4, position: 'relative', fontFamily: 'inherit' }}>
-            {t.badge > 0 && <div style={{ position: 'absolute', top: 8, right: '25%', width: 16, height: 16, background: C.red, borderRadius: '50%', fontSize: 9, fontWeight: 700, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{t.badge}</div>}
-            <Icon name={t.icon} size={on ? 22 : 20} color={on ? C.gold : C.muted} sw={on ? 2.2 : 1.8} />
-            <span style={{ fontSize: 9, fontWeight: on ? 800 : 500, color: on ? C.gold : C.muted, transition: 'color .2s' }}>{t.label}</span>
-            {on && <div style={{ position: 'absolute', bottom: 0, width: 20, height: 2, background: C.gold, borderRadius: 2 }} />}
+          <button key={t.id} onClick={() => { haptic(10); onChange(t.id) }} aria-current={on ? 'page' : undefined}
+            style={{ flex: 1, minWidth: 0, height: '100%', background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', fontFamily: 'inherit', padding: 0 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, padding: '7px 0', width: '100%', maxWidth: 66, borderRadius: 20, background: on ? 'var(--active-pill)' : 'transparent', transition: 'background .25s' }}>
+              <span key={on ? 'on' : 'off'} className={on ? 'tabPop' : undefined} style={{ display: 'flex' }}>
+                <Icon name={t.icon} size={on ? 22 : 20} color={on ? C.gold : C.muted} sw={on ? 2.2 : 1.8} />
+              </span>
+              <span style={{ fontSize: 9, fontWeight: on ? 800 : 600, color: on ? C.gold : C.muted, transition: 'color .2s', whiteSpace: 'nowrap' }}>{t.label}</span>
+            </div>
+            {t.badge > 0 && (
+              <div style={{ position: 'absolute', top: 7, right: '16%', minWidth: 16, height: 16, borderRadius: 99, background: C.red, color: '#ffffff', fontSize: 9, fontWeight: 900, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 4px', border: '2px solid var(--surface)' }}>{t.badge}</div>
+            )}
           </button>
         )
       })}
-    </div>
+    </nav>
   )
 }
 
@@ -647,7 +709,7 @@ function LoginScreen() {
         </div>
 
         {/* Card */}
-        <div className="cardAnim" style={{ background: 'var(--surface)', border: `1px solid ${C.border}`, borderRadius: 22, padding: 24, boxShadow: '0 8px 32px rgba(var(--shade),0.08)' }}>
+        <div className="cardAnim glass" style={{ borderRadius: 26, padding: 26 }}>
           <div style={{ fontSize: 20, fontWeight: 800, color: C.text, marginBottom: 4 }}>Welcome Back</div>
           <div style={{ fontSize: 12, color: C.muted, marginBottom: 22 }}>Sign in to your investment account</div>
 
@@ -749,7 +811,7 @@ function HomeScreen({ user }) {
       <AllocationSheet show={allocOpen} onClose={() => setAllocOpen(false)} items={buildAllocItems(portfolio, companies)} />
 
       {/* Header */}
-      <div style={{ background: 'linear-gradient(160deg,var(--mintA),var(--surface))', padding: '52px 20px 20px' }}>
+      <div style={{ padding: '22px 20px 8px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 20 }}>
           <div>
             <div style={{ fontSize: 12, color: C.muted }}>Good day,</div>
@@ -762,10 +824,10 @@ function HomeScreen({ user }) {
           </div>
         </div>
         {/* Summary card — tap to see allocation */}
-        <div className="pressable" role="button" tabIndex={0} aria-label="View portfolio allocation"
+        <div className="glass pressable" role="button" tabIndex={0} aria-label="View portfolio allocation"
           onClick={() => setAllocOpen(true)}
           onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setAllocOpen(true) } }}
-          style={{ background: 'var(--surface)', border: `1px solid ${C.goldBd}`, borderRadius: 18, padding: 18, boxShadow: '0 4px 20px rgba(var(--shade),0.06)', cursor: 'pointer' }}>
+          style={{ borderRadius: 24, padding: 20, cursor: 'pointer' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
             <div style={{ fontSize: 10, color: C.muted, letterSpacing: 1 }}>TOTAL PORTFOLIO VALUE</div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 5, background: C.goldBg, border: `1px solid ${C.goldBd}`, borderRadius: 99, padding: '4px 10px', fontSize: 10, fontWeight: 800, color: C.gold, flexShrink: 0 }}>
@@ -1359,18 +1421,11 @@ function PortfolioScreen({ user }) {
   if (loading) return <Loader />
 
   return (
-    <div style={{ position: 'relative', flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', background: 'linear-gradient(165deg,var(--pg1) 0%,var(--pg2) 42%,var(--pg3) 100%)' }}>
-      {/* soft floating colour orbs behind the glass */}
-      <div className="orbDrift" style={{ position: 'absolute', top: -60, right: -70, width: 250, height: 250, borderRadius: '50%', background: 'radial-gradient(circle,rgba(0,179,134,.40) 0%,transparent 68%)', filter: 'blur(30px)', pointerEvents: 'none' }} />
-      <div className="orbDrift" style={{ position: 'absolute', top: '38%', left: -100, width: 270, height: 270, borderRadius: '50%', background: 'radial-gradient(circle,rgba(59,130,246,.28) 0%,transparent 68%)', filter: 'blur(32px)', pointerEvents: 'none', animationDelay: '-3s', animationDuration: '11s' }} />
-      <div className="orbDrift" style={{ position: 'absolute', bottom: -70, right: -40, width: 230, height: 230, borderRadius: '50%', background: 'radial-gradient(circle,rgba(245,158,11,.22) 0%,transparent 68%)', filter: 'blur(32px)', pointerEvents: 'none', animationDelay: '-6s', animationDuration: '13s' }} />
+    <div style={{ position: 'relative', flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
 
       <Toast msg={toast?.m} type={toast?.t} onDone={() => setToast(null)} />
 
-      <div className="glass" style={{ position: 'relative', zIndex: 2, flexShrink: 0, padding: '52px 18px 16px', border: 'none', borderBottom: '1px solid var(--glass-bd2)', borderRadius: 0 }}>
-        <div style={{ fontSize: 24, fontWeight: 900, color: C.text }}>My Portfolio</div>
-        <div style={{ fontSize: 11, color: C.muted, marginTop: 3 }}>{enriched.length} holdings · Tap a card to buy / sell</div>
-      </div>
+      <ScreenHeader title="My Portfolio" subtitle={`${enriched.length} ${enriched.length === 1 ? 'company' : 'companies'} · tap one to see everything`} user={user} />
 
       <div style={{ position: 'relative', zIndex: 1, flex: 1, minHeight: 0, overflowY: 'auto', padding: '18px 18px 40px' }}>
         {/* Summary — tap to open the allocation popup */}
@@ -1436,105 +1491,87 @@ function PortfolioScreen({ user }) {
 
         {enriched.length === 0 && <Empty icon="portfolio" title="No holdings yet" sub="Your portfolio will appear here once your advisor adds your investments" />}
 
-        {/* Holdings */}
+        {/* Holdings — a small card first; tap it to open the full details */}
         {enriched.map((h, i) => {
           const isOpen = selected === i
           const hasMoved = Math.abs(h.sinceLastPct) > 0.01
           const belowPeak = h.peakDrawPct < -0.05
+          const cta = { borderRadius: 16, padding: '15px 8px', cursor: 'pointer', fontFamily: 'inherit', fontSize: 14, fontWeight: 900, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }
           return (
-            <div key={i} className={enriched.length <= 6 ? 'bounceFloat' : 'bounceIn'} style={{ marginBottom: 16, ...stagger(i, 0.15) }}>
-              {/* Card */}
-              <div className="glass pressable" onClick={() => setSelected(isOpen ? null : i)}
-                style={{ position: 'relative', background: isOpen ? 'var(--glass-open)' : undefined, border: `1px solid ${isOpen ? C.goldBd : 'var(--glass-bd)'}`, borderRadius: isOpen ? '24px 24px 0 0' : 24, padding: 16, cursor: 'pointer', boxShadow: `0 10px 32px ${gc(h.g)}22, inset 0 1px 0 var(--hi)` }}>
-                <div style={{ position: 'absolute', left: 18, right: 18, top: 0, height: 3, borderRadius: '0 0 6px 6px', background: `linear-gradient(90deg,transparent,${gc(h.g)},transparent)`, opacity: 0.55, pointerEvents: 'none' }} />
-                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12, marginBottom: 14 }}>
-                  <div style={{ width: 46, height: 46, borderRadius: 14, background: 'linear-gradient(135deg,var(--mintC),var(--surface))', border: '1px solid rgba(0,179,134,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, boxShadow: '0 4px 14px rgba(0,179,134,0.18)' }}><Icon name="building" size={22} color={C.gold} /></div>
+            <div key={i} className="bounceIn" style={{ marginBottom: 12, ...stagger(i, 0.12) }}>
+              <div className="glass" style={{ borderRadius: 22, border: `1px solid ${isOpen ? C.goldBd : 'var(--glass-bd)'}`, boxShadow: isOpen ? `0 14px 36px ${gc(h.g)}2e, inset 0 1px 0 var(--hi)` : undefined }}>
+                {/* small card */}
+                <div role="button" tabIndex={0} aria-expanded={isOpen} aria-label={`${h.companyName} details`} className="pressable"
+                  onClick={() => setSelected(isOpen ? null : i)}
+                  onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelected(isOpen ? null : i) } }}
+                  style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '13px 14px', cursor: 'pointer', borderRadius: 22 }}>
+                  <div style={{ width: 42, height: 42, borderRadius: 13, background: 'linear-gradient(135deg,var(--mintC),var(--surface))', border: '1px solid rgba(0,179,134,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, boxShadow: '0 4px 12px rgba(0,179,134,0.16)' }}><Icon name="building" size={20} color={C.gold} /></div>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 15, fontWeight: 800, color: C.text }}>{h.companyName}</div>
-                    <div style={{ fontSize: 11, color: C.muted, marginTop: 3 }}>{h.sector}</div>
+                    <div style={{ fontSize: 14.5, fontWeight: 800, color: C.text, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{h.companyName}</div>
+                    <div style={{ fontSize: 10.5, color: C.muted, marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{h.sector}</div>
                   </div>
-                  <div style={{ background: `${gc(h.g)}18`, border: `1px solid ${gc(h.g)}44`, borderRadius: 10, padding: '5px 10px', flexShrink: 0 }}>
-                    <div style={{ fontSize: 13, fontWeight: 800, color: gc(h.g) }}>{pct(h.gp)}</div>
+                  <div style={{ textAlign: 'right', flexShrink: 0 }}>
+                    <div style={{ fontSize: 14, fontWeight: 900, color: gc(h.g) }}>{(h.g >= 0 ? '+' : '') + fmt(h.g)}</div>
+                    <div style={{ display: 'inline-block', marginTop: 3, background: `${gc(h.g)}18`, border: `1px solid ${gc(h.g)}44`, borderRadius: 8, padding: '1px 7px', fontSize: 11, fontWeight: 800, color: gc(h.g) }}>{pct(h.gp)}</div>
                   </div>
+                  <span style={{ display: 'flex', flexShrink: 0, transform: isOpen ? 'rotate(180deg)' : 'rotate(0)', transition: 'transform .3s cubic-bezier(.34,1.56,.64,1)' }}><Icon name="chevron" size={18} color={C.muted} /></span>
                 </div>
 
-                {/* Sparkline */}
-                <div className="glassSoft" style={{ marginBottom: 12, borderRadius: 14, padding: '8px 10px' }}>
-                  <Sparkline data={h.history} color={gc(h.g)} height={40} id={`h${i}`} />
-                </div>
-
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 8 }}>
-                  {[['Stake', `${h.stake}%`, C.text2], ['Invested', fmt(h.buy), C.text2], ['Current', fmt(h.curr), C.gold], ['P&L', (h.g >= 0 ? '+' : '') + fmt(h.g), gc(h.g)], ['Buy Val.', fmtL(h.buyValuation), C.muted], ['Now Val.', fmtL(h.nowVal), gc(h.vp)]].map(([l, v, c]) => (
-                    <div key={l} className="glassSoft" style={{ borderRadius: 12, padding: '8px 10px', minWidth: 0 }}>
-                      <div style={{ fontSize: 9, color: C.muted, textTransform: 'uppercase', marginBottom: 3 }}>{l}</div>
-                      <div style={{ fontSize: 12, fontWeight: 800, color: c, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{v}</div>
+                {/* full details */}
+                {isOpen && (
+                  <div className="expandIn" style={{ padding: '2px 14px 16px' }}>
+                    <div style={{ height: 1, background: 'var(--border)', marginBottom: 12 }} />
+                    <div className="glassSoft" style={{ marginBottom: 12, borderRadius: 14, padding: '8px 10px' }}>
+                      <Sparkline data={h.history} color={gc(h.g)} height={40} id={`h${i}`} />
                     </div>
-                  ))}
-                </div>
-
-                {/* Since last update / Peak drawdown badges */}
-                {(hasMoved || belowPeak) && (
-                  <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
-                    {hasMoved && (
-                      <div style={{ background: `${gc(h.sinceLastPct)}14`, border: `1px solid ${gc(h.sinceLastPct)}40`, borderRadius: 12, padding: '7px 10px', flex: 1, minWidth: 130 }}>
-                        <div style={{ fontSize: 8, color: C.muted, textTransform: 'uppercase' }}>Since Last Update</div>
-                        <div style={{ fontSize: 11, fontWeight: 800, color: gc(h.sinceLastPct) }}>
-                          {h.sinceLastPct >= 0 ? '+' : ''}{h.sinceLastPct.toFixed(1)}% ({h.sinceLastAmt >= 0 ? '+' : ''}{fmt(h.sinceLastAmt)})
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 8 }}>
+                      {[['Stake', `${h.stake}%`, C.text2], ['Invested', fmt(h.buy), C.text2], ['Current', fmt(h.curr), C.gold], ['P&L', (h.g >= 0 ? '+' : '') + fmt(h.g), gc(h.g)], ['Buy Val.', fmtL(h.buyValuation), C.muted], ['Now Val.', fmtL(h.nowVal), gc(h.vp)]].map(([l, v, c]) => (
+                        <div key={l} className="glassSoft" style={{ borderRadius: 12, padding: '8px 10px', minWidth: 0 }}>
+                          <div style={{ fontSize: 9, color: C.muted, textTransform: 'uppercase', marginBottom: 3 }}>{l}</div>
+                          <div style={{ fontSize: 12, fontWeight: 800, color: c, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{v}</div>
                         </div>
+                      ))}
+                    </div>
+                    {(hasMoved || belowPeak) && (
+                      <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
+                        {hasMoved && (
+                          <div style={{ background: `${gc(h.sinceLastPct)}14`, border: `1px solid ${gc(h.sinceLastPct)}40`, borderRadius: 12, padding: '7px 10px', flex: 1, minWidth: 130 }}>
+                            <div style={{ fontSize: 8, color: C.muted, textTransform: 'uppercase' }}>Since Last Update</div>
+                            <div style={{ fontSize: 11, fontWeight: 800, color: gc(h.sinceLastPct) }}>
+                              {h.sinceLastPct >= 0 ? '+' : ''}{h.sinceLastPct.toFixed(1)}% ({h.sinceLastAmt >= 0 ? '+' : ''}{fmt(h.sinceLastAmt)})
+                            </div>
+                          </div>
+                        )}
+                        {belowPeak && (
+                          <div style={{ background: `${C.red}14`, border: `1px solid ${C.red}40`, borderRadius: 12, padding: '7px 10px', flex: 1, minWidth: 130 }}>
+                            <div style={{ fontSize: 8, color: C.muted, textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: 4 }}>
+                              <Icon name="trendDown" size={10} color={C.red} /> Below Peak ({fmtL(h.peakVal)})
+                            </div>
+                            <div style={{ fontSize: 11, fontWeight: 800, color: C.red }}>
+                              {h.peakDrawPct.toFixed(1)}% ({fmt(h.peakDrawAmt)})
+                            </div>
+                          </div>
+                        )}
                       </div>
                     )}
-                    {belowPeak && (
-                      <div style={{ background: `${C.red}14`, border: `1px solid ${C.red}40`, borderRadius: 12, padding: '7px 10px', flex: 1, minWidth: 130 }}>
-                        <div style={{ fontSize: 8, color: C.muted, textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: 4 }}>
-                          <Icon name="trendDown" size={10} color={C.red} /> Below Peak ({fmtL(h.peakVal)})
-                        </div>
-                        <div style={{ fontSize: 11, fontWeight: 800, color: C.red }}>
-                          {h.peakDrawPct.toFixed(1)}% ({fmt(h.peakDrawAmt)})
-                        </div>
-                      </div>
-                    )}
+                    <ValueRangeBar entry={h.buyValuation} current={h.nowVal} peak={h.peakVal} />
+                    <div style={{ fontSize: 11, color: C.muted, textAlign: 'center', margin: '-6px 0 12px' }}>
+                      What would you like to do with <strong style={{ color: C.text }}>{h.companyName}</strong>?
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                      {h.sellAllowed ? (
+                        <button className="ctaSell" onClick={() => { haptic(12); setActiveSheet('sell') }} style={cta}><Icon name="banknote" size={18} color="#ffffff" /><span>Sell Stake</span></button>
+                      ) : (
+                        <button className="ctaOff" onClick={() => setLegalDoc('terms')} style={{ ...cta, fontSize: 12 }}><Icon name="lock" size={17} color={C.muted} /><span>Selling not available</span></button>
+                      )}
+                      <button className="ctaBuy" onClick={() => { haptic(12); setActiveSheet('buyMore') }} style={cta}><Icon name="trendUp" size={18} color="#ffffff" /><span>Buy More</span></button>
+                    </div>
+                    <div style={{ fontSize: 10, color: C.muted, textAlign: 'center', marginTop: 9, lineHeight: 1.5 }}>
+                      {h.sellAllowed ? 'A sale needs a buyer at your asking valuation.' : 'Selling is not open for this company right now. Tap to see why.'}
+                    </div>
                   </div>
                 )}
-
-                {/* Entry / Current / Peak range */}
-                <ValueRangeBar entry={h.buyValuation} current={h.nowVal} peak={h.peakVal} />
-
-                <div style={{ textAlign: 'center', marginTop: -8, fontSize: 10, color: C.muted }}>
-                  {isOpen ? '▲ tap to collapse' : '▼ tap to sell / buy more'}
-                </div>
               </div>
-
-              {/* Action panel */}
-              {isOpen && (
-                <div className="glass panelIn" style={{ background: 'var(--glass-panel)', border: `1px solid ${C.goldBd}`, borderTop: 'none', borderRadius: '0 0 24px 24px', padding: 16 }}>
-                  <div style={{ fontSize: 11, color: C.muted, marginBottom: 12, textAlign: 'center' }}>
-                    What would you like to do with <strong style={{ color: C.text }}>{h.companyName}</strong>?
-                  </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-                    {h.sellAllowed ? (
-                      <button className="tap" onClick={() => setActiveSheet('sell')}
-                        style={{ background: C.redBg, border: `1.5px solid ${C.red}44`, borderRadius: 16, padding: '14px 8px', cursor: 'pointer', fontFamily: 'inherit', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
-                        <Icon name="banknote" size={22} color={C.red} />
-                        <div style={{ fontSize: 13, fontWeight: 900, color: C.red }}>Sell Stake</div>
-                        <div style={{ fontSize: 9, color: C.muted, textAlign: 'center', lineHeight: 1.4 }}>Request a sale. Needs a buyer at your asking valuation.</div>
-                      </button>
-                    ) : (
-                      <button className="tap" onClick={() => setLegalDoc('terms')}
-                        style={{ background: 'rgba(var(--tint),0.05)', border: `1.5px solid ${C.border}`, borderRadius: 16, padding: '14px 8px', cursor: 'pointer', fontFamily: 'inherit', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
-                        <Icon name="lock" size={22} color={C.muted} />
-                        <div style={{ fontSize: 13, fontWeight: 900, color: C.muted }}>Selling not available</div>
-                        <div style={{ fontSize: 9, color: C.muted, textAlign: 'center', lineHeight: 1.4 }}>Not open for sale right now. Tap to see why.</div>
-                      </button>
-                    )}
-                    <button className="tap" onClick={() => setActiveSheet('buyMore')}
-                      style={{ background: C.greenBg, border: `1.5px solid ${C.green}44`, borderRadius: 16, padding: '14px 8px', cursor: 'pointer', fontFamily: 'inherit', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
-                      <Icon name="trendUp" size={22} color={C.green} />
-                      <div style={{ fontSize: 13, fontWeight: 900, color: C.green }}>Buy More</div>
-                      <div style={{ fontSize: 9, color: C.muted, textAlign: 'center', lineHeight: 1.4 }}>Increase your stake at current valuation.</div>
-                    </button>
-                  </div>
-                </div>
-              )}
             </div>
           )
         })}
@@ -1576,16 +1613,13 @@ const NEWS_DATA = [
   { id:6, tag:'Markets',  color:'#3b82f6', time:'7h ago',  live:false, title:'FPI inflows cross ₹25,000 Cr in equities this month', body:'Sustained foreign buying driven by India\'s macro stability. Rupee strengthens to 83.2.' },
 ]
 
-function NewsScreen() {
+function NewsScreen({ user }) {
   const [filter, setFilter] = useState('All')
   const filters = ['All', 'Markets', 'Bonds', 'Unlisted', 'Economy']
   const list = filter === 'All' ? NEWS_DATA : NEWS_DATA.filter(n => n.tag === filter)
   return (
     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-      <div style={{ background: C.bg2, padding: '52px 18px 16px', borderBottom: `1px solid ${C.border}`, flexShrink: 0 }}>
-        <div style={{ fontSize: 24, fontWeight: 900, color: C.text }}>Market News</div>
-        <div style={{ fontSize: 11, color: C.muted, marginTop: 3 }}>Live updates · Curated for you</div>
-      </div>
+      <ScreenHeader title="Market News" subtitle="Live updates · Curated for you" user={user} live />
       <div style={{ display: 'flex', gap: 8, padding: '12px 18px', overflowX: 'auto', flexShrink: 0, borderBottom: `1px solid ${C.border}` }}>
         {filters.map(f => (
           <button key={f} onClick={() => setFilter(f)}
@@ -1594,7 +1628,7 @@ function NewsScreen() {
       </div>
       <div style={{ flex: 1, overflowY: 'auto', padding: '16px 18px 40px' }}>
         {list.map((n, i) => (
-          <Card key={n.id} style={{ marginBottom: 12, background: i === 0 ? 'var(--mintB)' : C.card }}>
+          <Card key={n.id} style={{ marginBottom: 12, background: i === 0 ? 'rgba(0,179,134,0.12)' : C.card }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
               <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                 <Badge label={n.tag} color={n.color} />
@@ -1639,9 +1673,7 @@ function ProfileScreen({ user }) {
   return (
     <div style={{ flex: 1, overflowY: 'auto' }}>
       <Toast msg={toast?.m} type={toast?.t} onDone={() => setToast(null)} />
-      <div style={{ background: C.bg2, padding: '52px 18px 18px', borderBottom: `1px solid ${C.border}` }}>
-        <div style={{ fontSize: 24, fontWeight: 900, color: C.text }}>Profile</div>
-      </div>
+      <ScreenHeader title="Profile" subtitle="Your account and security" user={user} />
       <div style={{ padding: '22px 18px 40px' }}>
         {/* Avatar */}
         <div style={{ textAlign: 'center', marginBottom: 24 }}>
@@ -1816,7 +1848,7 @@ function AdminCompanies() {
       <Toast msg={toast?.m} type={toast?.t} onDone={() => setToast(null)} />
       <Confirm msg={confirm?.msg} onYes={doDelete} onNo={() => setConfirm(null)} />
 
-      <div style={{ background: C.bg2, padding: '52px 18px 16px', borderBottom: `1px solid ${C.border}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
+      <div className="glassBar" style={{ padding: '20px 18px 16px', borderBottom: `1px solid ${C.border}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
         <div>
           <div style={{ fontSize: 22, fontWeight: 900, color: C.text }}>Companies</div>
           <div style={{ fontSize: 11, color: C.muted, marginTop: 2 }}>{companies.length} total · Controls what clients see</div>
@@ -1940,7 +1972,7 @@ function AdminNotifications() {
 
   return (
     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-      <div style={{ background: C.bg2, padding: '52px 18px 16px', borderBottom: `1px solid ${C.border}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
+      <div className="glassBar" style={{ padding: '20px 18px 16px', borderBottom: `1px solid ${C.border}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
         <div>
           <div style={{ fontSize: 22, fontWeight: 900, color: C.text }}>Invest Requests</div>
           <div style={{ fontSize: 11, color: unread > 0 ? C.gold : C.muted, marginTop: 2 }}>
@@ -2034,7 +2066,7 @@ function AdminPortfolios() {
 
   if (!selected) return (
     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-      <div style={{ background: C.bg2, padding: '52px 18px 18px', borderBottom: `1px solid ${C.border}`, flexShrink: 0 }}>
+      <div className="glassBar" style={{ padding: '20px 18px 18px', borderBottom: `1px solid ${C.border}`, flexShrink: 0 }}>
         <div style={{ fontSize: 22, fontWeight: 900, color: C.text }}>Portfolios</div>
         <div style={{ fontSize: 11, color: C.muted, marginTop: 2 }}>Select a client to manage their holdings</div>
       </div>
@@ -2058,7 +2090,7 @@ function AdminPortfolios() {
     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
       <Toast msg={toast?.m} type={toast?.t} onDone={() => setToast(null)} />
       <Confirm msg={confirm?.msg} onYes={removeHolding} onNo={() => setConfirm(null)} />
-      <div style={{ background: C.bg2, padding: '52px 18px 16px', borderBottom: `1px solid ${C.border}`, display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0 }}>
+      <div className="glassBar" style={{ padding: '20px 18px 16px', borderBottom: `1px solid ${C.border}`, display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0 }}>
         <button onClick={() => setSelected(null)} style={{ background: 'rgba(var(--tint),0.06)', border: `1px solid ${C.border}`, borderRadius: 9, padding: '7px 13px', color: C.muted, fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>← Back</button>
         <div style={{ flex: 1 }}>
           <div style={{ fontSize: 17, fontWeight: 800, color: C.text }}>{selected.name}</div>
@@ -2161,7 +2193,7 @@ function AdminSellRequests() {
     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
       <Toast msg={toast?.m} type={toast?.t} onDone={() => setToast(null)} />
       <Confirm msg={conf?.msg} onYes={conf?.onYes} onNo={() => setConf(null)} />
-      <div style={{ background: C.bg2, padding: '52px 18px 16px', borderBottom: `1px solid ${C.border}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
+      <div className="glassBar" style={{ padding: '20px 18px 16px', borderBottom: `1px solid ${C.border}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
         <div>
           <div style={{ fontSize: 22, fontWeight: 900, color: C.text }}>Sell Requests</div>
           <div style={{ fontSize: 11, color: unread > 0 ? C.red : C.muted, marginTop: 2 }}>{unread > 0 ? `${unread} new pending` : 'All reviewed ✓'}</div>
@@ -2293,7 +2325,7 @@ function AdminClients() {
   return (
     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
       <Toast msg={toast?.m} type={toast?.t} onDone={() => setToast(null)} />
-      <div style={{ background: C.bg2, padding: '52px 18px 16px', borderBottom: `1px solid ${C.border}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
+      <div className="glassBar" style={{ padding: '20px 18px 16px', borderBottom: `1px solid ${C.border}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
         <div>
           <div style={{ fontSize: 22, fontWeight: 900, color: C.text }}>Clients</div>
           <div style={{ fontSize: 11, color: C.muted, marginTop: 2 }}>{clients.length} registered</div>
@@ -2362,7 +2394,7 @@ function AdminSettings({ user }) {
   return (
     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
       <Toast msg={toast?.m} type={toast?.t} onDone={() => setToast(null)} />
-      <div style={{ background: C.bg2, padding: '52px 18px 18px', borderBottom: `1px solid ${C.border}`, flexShrink: 0 }}>
+      <div className="glassBar" style={{ padding: '20px 18px 18px', borderBottom: `1px solid ${C.border}`, flexShrink: 0 }}>
         <div style={{ fontSize: 22, fontWeight: 900, color: C.text }}>Settings</div>
         <div style={{ fontSize: 11, color: C.muted, marginTop: 2 }}>Admin configuration</div>
       </div>
@@ -2456,6 +2488,11 @@ function ClientApp({ user }) {
   const [tab, setTab] = useState('home')
   const [chatDot, setChatDot] = useState(false)
   useEffect(() => onSnapshot(doc(db, 'supportChats', user.uid), s => setChatDot(!!(s.exists() && s.data().unreadClient)), () => {}), [user.uid])
+  useEffect(() => {
+    const go = e => { if (['home', 'portfolio', 'news', 'support', 'profile'].includes(e.detail)) setTab(e.detail) }
+    window.addEventListener('af-go', go)
+    return () => window.removeEventListener('af-go', go)
+  }, [])
   const TABS = [
     { id: 'home',      icon: 'home',      label: 'Home' },
     { id: 'portfolio', icon: 'portfolio', label: 'Portfolio' },
@@ -2465,10 +2502,10 @@ function ClientApp({ user }) {
   ]
   return (
     <>
-      <div style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+      <div className={FLOATING_NAV ? 'floatPad' : undefined} style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
         {tab === 'home'      && <HomeScreen      user={user} />}
         {tab === 'portfolio' && <PortfolioScreen user={user} />}
-        {tab === 'news'      && <NewsScreen />}
+        {tab === 'news'      && <NewsScreen user={user} />}
         {tab === 'support'   && <SupportScreen   user={user} />}
         {tab === 'profile'   && <ProfileScreen   user={user} />}
       </div>
@@ -2508,7 +2545,7 @@ function AdminApp({ user }) {
   ]
   return (
     <>
-      <div style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+      <div className={FLOATING_NAV ? 'floatPad' : undefined} style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
         {tab === 'companies'  && <AdminCompanies />}
         {tab === 'portfolios' && <AdminPortfolios />}
         {tab === 'notifs'     && <AdminNotifications />}
@@ -2724,7 +2761,7 @@ function LegalSheet({ show, doc, onClose }) {
               style={{ background: 'rgba(var(--tint),0.07)', border: 'none', borderRadius: 8, width: 30, height: 30, color: C.muted, fontSize: 17, cursor: 'pointer', fontFamily: 'inherit' }}>×</button>
           </div>
         </div>
-        <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', overscrollBehavior: 'contain', padding: '4px 20px 28px' }}>
+        <div className="noNavPad" style={{ flex: 1, minHeight: 0, overflowY: 'auto', overscrollBehavior: 'contain', padding: '4px 20px 28px' }}>
           <LegalBody doc={tab} />
           <div style={{ marginTop: 18 }}><Btn label="Close" onClick={onClose} full /></div>
         </div>
@@ -3160,7 +3197,7 @@ function ChatBubble({ m, mine, tag }) {
 
 function ChatInput({ value, onChange, onSend, busy }) {
   return (
-    <div style={{ display: 'flex', gap: 8, padding: '10px 14px 12px', borderTop: `1px solid ${C.border}`, background: 'var(--surface)', flexShrink: 0 }}>
+    <div className="glassBar" style={{ display: 'flex', gap: 8, padding: FLOATING_NAV ? '10px 14px 92px' : '10px 14px 12px', borderTop: `1px solid ${C.border}`, borderBottom: 'none', flexShrink: 0 }}>
       <input value={value} onChange={e => onChange(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') onSend() }} maxLength={CHAT_MAX_LEN}
         placeholder="Type your message…" aria-label="Message"
         style={{ flex: 1, minWidth: 0, background: 'rgba(var(--tint),0.06)', border: `1px solid ${C.border}`, borderRadius: 22, padding: '11px 16px', color: C.text, fontSize: 14, outline: 'none', fontFamily: 'inherit' }} />
@@ -3256,9 +3293,7 @@ function SupportScreen({ user }) {
   return (
     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', background: C.bg }}>
       <Confirm msg={confirmEnd ? 'End this chat?' : null} onYes={endChat} onNo={() => setConfirmEnd(false)} />
-      <div style={{ background: C.bg2, padding: '52px 18px 12px', borderBottom: `1px solid ${C.border}`, flexShrink: 0 }}>
-        <div style={{ fontSize: 24, fontWeight: 900, color: C.text }}>Support</div>
-        <div style={{ fontSize: 11, color: C.muted, marginTop: 3 }}>Questions about your stake? We are here to help.</div>
+      <ScreenHeader title="Support" subtitle="Questions about your stake? We are here to help." user={user} hideSupport>
         <div style={{ display: 'flex', gap: 4, background: C.bg3, borderRadius: 12, padding: 3, marginTop: 12 }}>
           {[['chat', 'Chat with us'], ['faq', 'FAQs']].map(([id, label]) => (
             <button key={id} onClick={() => setView(id)} aria-pressed={view === id}
@@ -3266,7 +3301,7 @@ function SupportScreen({ user }) {
                 background: view === id ? `linear-gradient(135deg,${C.gold},${C.goldL})` : 'transparent', color: view === id ? '#ffffff' : C.muted }}>{label}</button>
           ))}
         </div>
-      </div>
+      </ScreenHeader>
 
       {view === 'faq' ? (
         <div style={{ flex: 1, overflowY: 'auto', padding: '16px 18px 28px' }}>
@@ -3296,7 +3331,7 @@ function SupportScreen({ user }) {
             </div>
             <button onClick={() => setConfirmEnd(true)} style={{ background: C.redBg, border: `1px solid ${C.red}44`, color: C.red, borderRadius: 8, padding: '5px 12px', fontSize: 11, fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit' }}>End chat</button>
           </div>
-          <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '10px 16px' }}>
+          <div className="noNavPad" style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '10px 16px' }}>
             {visible.length === 0 && <div style={{ textAlign: 'center', color: C.muted, fontSize: 12, padding: '28px 0' }}>Say hello. Our team is here to help.</div>}
             {visible.map(m => <ChatBubble key={m.id} m={m} mine={m.from === 'client'} />)}
             <div ref={endRef} />
@@ -3396,7 +3431,7 @@ function AdminChatView({ chat, onBack }) {
   return (
     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
       <Confirm msg={conf?.msg} onYes={conf?.onYes} onNo={() => setConf(null)} />
-      <div style={{ background: C.bg2, padding: '52px 18px 12px', borderBottom: `1px solid ${C.border}`, flexShrink: 0 }}>
+      <div className="glassBar" style={{ padding: '20px 18px 12px', borderBottom: `1px solid ${C.border}`, flexShrink: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <button onClick={onBack} aria-label="Back to chats" style={{ background: 'rgba(var(--tint),0.07)', border: 'none', borderRadius: 9, width: 34, height: 34, cursor: 'pointer', color: C.text, fontSize: 18, fontFamily: 'inherit', flexShrink: 0 }}>‹</button>
           <div style={{ flex: 1, minWidth: 0 }}>
@@ -3410,7 +3445,7 @@ function AdminChatView({ chat, onBack }) {
           <button onClick={() => setConf({ msg: 'Delete this whole chat permanently?', onYes: wipe })} style={{ ...small, background: 'rgba(var(--tint),0.06)', border: `1px solid ${C.border}`, color: C.muted }}>Delete chat</button>
         </div>
       </div>
-      <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '10px 16px' }}>
+      <div className="noNavPad" style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '10px 16px' }}>
         {chat.note && <div style={{ background: C.goldBg, border: `1px solid ${C.goldBd}`, borderRadius: 12, padding: '10px 12px', fontSize: 12, color: C.text2, margin: '6px 0 10px' }}><strong style={{ color: C.text }}>Client note:</strong> {chat.note}</div>}
         {msgs.length === 0 && <div style={{ textAlign: 'center', color: C.muted, fontSize: 12, padding: '28px 0' }}>No messages yet.</div>}
         {msgs.map(m => <ChatBubble key={m.id} m={m} mine={m.from === 'admin'} tag={m.from !== 'system' && nowMs - Number(m.sentAtMs) >= CHAT_VISIBLE_MS ? ' · gone from client screen' : ''} />)}
@@ -3468,7 +3503,7 @@ function AdminSupport() {
   return (
     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
       <Toast msg={toast?.m} type={toast?.t} onDone={() => setToast(null)} />
-      <div style={{ background: C.bg2, padding: '52px 18px 16px', borderBottom: `1px solid ${C.border}`, flexShrink: 0 }}>
+      <div className="glassBar" style={{ padding: '20px 18px 16px', borderBottom: `1px solid ${C.border}`, flexShrink: 0 }}>
         <div style={{ fontSize: 22, fontWeight: 900, color: C.text }}>Support</div>
         <div style={{ fontSize: 11, color: waiting.length ? C.red : C.muted, marginTop: 2 }}>{waiting.length ? `${waiting.length} waiting for you` : 'No one is waiting'}</div>
       </div>
